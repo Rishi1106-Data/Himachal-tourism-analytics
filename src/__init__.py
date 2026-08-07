@@ -1,0 +1,18 @@
+"""
+Himachal Tourism Analytics - reusable analysis package.
+
+Modules
+-------
+config                  Shared paths, schema, and constants.
+data_preprocessing      Loading, validation, and cleaning.
+feature_engineering     District x Year x Month panel construction.
+exploratory_analysis    EDA figures and hypothesis tests.
+clustering              K-Means segmentation, validation, PCA view.
+hotspot_detection       Demand/safety hotspots and accident drivers.
+anomaly_detection       Isolation Forest anomaly flagging.
+forecasting             Daily-demand ARIMA forecasting.
+visualization           Shared plot styling and figure-saving helpers.
+pipeline                End-to-end orchestration script.
+"""
+
+__version__ = "1.0.0"

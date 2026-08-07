@@ -1,0 +1,136 @@
+"""
+pipeline.py
+===========
+End-to-end orchestration script that reproduces every artefact in
+`data/processed/` and `images/` from the raw CSV in `data/raw/`, using
+only the reusable functions defined in the other `src/` modules.
+
+Run from the repository root:
+
+    python -m src.pipeline
+
+This is the same logic that appears narrated, with EDA commentary and
+inline figures, in `notebooks/Himachal_Tourism_Analysis.ipynb` — the
+notebook is for exploration and storytelling, this script is for
+reproducible, testable execution.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+
+import joblib
+import numpy as np
+import pandas as pd
+
+from . import (anomaly_detection, clustering, config, data_preprocessing,
+               exploratory_analysis, feature_engineering, forecasting,
+               hotspot_detection)
+
+logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
+logger = logging.getLogger(__name__)
+
+
+def main() -> dict:
+    config.PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+    config.MODELS_DIR.mkdir(parents=True, exist_ok=True)
+    config.IMAGES_DIR.mkdir(parents=True, exist_ok=True)
+
+    # 1. Load, validate, clean --------------------------------------------------
+    df_raw = data_preprocessing.load_dataset()
+    data_preprocessing.validate_dataset(df_raw)
+    df_clean = data_preprocessing.clean_data(df_raw)
+    df_clean.to_csv(config.PROCESSED_DIR / "cleaned_dataset.csv", index=False)
+
+    # 2. Feature engineering ------------------------------------------------------
+    features = feature_engineering.build_panel(df_clean)
+
+    # 3. EDA figures + hypothesis tests -------------------------------------------
+    exploratory_analysis.plot_monthly_demand(df_clean)
+    _, seasonal = exploratory_analysis.plot_seasonality(df_clean)
+    _, top_d = exploratory_analysis.plot_top_districts(df_clean)
+    _, acc_d = exploratory_analysis.plot_accident_burden(df_clean)
+    exploratory_analysis.plot_vehicle_mix(df_clean)
+    exploratory_analysis.plot_distribution_and_weather(df_clean)
+    _, corr = exploratory_analysis.plot_correlation_matrix(features)
+    hypothesis_results = exploratory_analysis.run_hypothesis_tests(df_clean)
+    hypothesis_results.to_csv(config.PROCESSED_DIR / "hypothesis_test_results.csv", index=False)
+
+    # 4. Clustering -----------------------------------------------------------------
+    X_scaled, scaler = clustering.scale_features(features)
+    kmeans, k_opt, inertias, sils = clustering.select_k_and_fit(X_scaled)
+    features["Cluster"] = kmeans.labels_
+    clustering.plot_k_selection(range(2, 9), inertias, sils, k_opt)
+    cluster_validation = clustering.validate_clusters(X_scaled, features["Cluster"].values)
+    profile, names = clustering.profile_and_label_clusters(features)
+    clustering.plot_cluster_sizes(features)
+    fig_pca, pca, evr = clustering.plot_pca_projection(X_scaled, kmeans, features["Cluster"].values)
+    pcs = pca.transform(X_scaled)
+
+    # 5. Hotspot detection ------------------------------------------------------------
+    demand_hot = hotspot_detection.demand_hotspots(df_clean)
+    safety_hot = hotspot_detection.safety_hotspots(df_clean)
+    cluster_hot = hotspot_detection.cluster_based_hotspots(features)
+    importance = hotspot_detection.accident_driver_importance(features)
+    hotspot_detection.plot_driver_importance(importance)
+
+    # 6. Anomaly detection -------------------------------------------------------------
+    features, iso = anomaly_detection.detect_anomalies(features, X_scaled)
+    anomaly_detection.plot_anomalies_on_pca(pcs, features, evr)
+    anomaly_cmp = anomaly_detection.anomaly_summary(features)
+
+    # 7. Forecasting ---------------------------------------------------------------------
+    daily, n_missing = forecasting.build_daily_series(df_clean)
+    forecasting.plot_daily_series(daily)
+    result = forecasting.forecast_and_evaluate(daily)
+    forecasting.plot_forecast(result)
+
+    # 8. Persist processed datasets --------------------------------------------------------
+    features.to_csv(config.PROCESSED_DIR / "clustered_dataset.csv", index=False)
+    features[features["Anomaly"] == 1].to_csv(config.PROCESSED_DIR / "anomaly_dataset.csv", index=False)
+
+    forecast_df = pd.DataFrame({
+        "date": result["test"].index,
+        "actual": result["test"].values,
+        "forecast": np.round(result["forecast_mean"].values, 1),
+        "lower_95": np.round(result["conf_int"].iloc[:, 0].values, 1),
+        "upper_95": np.round(result["conf_int"].iloc[:, 1].values, 1),
+    })
+    forecast_df.to_csv(config.PROCESSED_DIR / "forecast_results.csv", index=False)
+
+    # 9. Persist fitted models --------------------------------------------------------------
+    joblib.dump(scaler, config.MODELS_DIR / "scaler.pkl")
+    joblib.dump(kmeans, config.MODELS_DIR / "kmeans_model.pkl")
+    joblib.dump(iso, config.MODELS_DIR / "isolation_forest.pkl")
+    joblib.dump(result["model"], config.MODELS_DIR / "arima_model.pkl")
+
+    # 10. Machine-readable summary of headline metrics, used by the README ------------------
+    summary = {
+        "records_analysed": int(len(df_clean)),
+        "districts": int(df_clean["district"].nunique()),
+        "period_start": str(df_clean["timestamp"].min().date()),
+        "period_end": str(df_clean["timestamp"].max().date()),
+        "panel_cells": int(len(features)),
+        "peak_month": config.MONTH_LABELS[int(np.argmax(seasonal.values))],
+        "top_demand_district": str(top_d.index[0]),
+        "top_accident_district": str(acc_d.index[0]),
+        "top_accident_driver": str(importance.index[0]),
+        "n_clusters": int(k_opt),
+        "silhouette_score": round(float(cluster_validation.loc[0, "Score"]), 3),
+        "n_anomalies": int(features["Anomaly"].sum()),
+        "anomaly_pct": round(100 * float(features["Anomaly"].mean()), 1),
+        "arima_order": list(result["best_order"]),
+        "forecast_mae": float(result["metrics"].loc[0, "Value"]),
+        "forecast_rmse": float(result["metrics"].loc[1, "Value"]),
+        "forecast_mape_pct": float(result["metrics"].loc[2, "Value"]),
+    }
+    with open(config.PROCESSED_DIR / "pipeline_summary.json", "w") as fh:
+        json.dump(summary, fh, indent=2)
+
+    logger.info("Pipeline complete. Summary: %s", json.dumps(summary, indent=2))
+    return summary
+
+
+if __name__ == "__main__":
+    main()

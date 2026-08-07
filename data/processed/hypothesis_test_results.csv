@@ -1,0 +1,5 @@
+Test,Statistic,p_value,Significant (alpha=0.05)
+H1  ANOVA  speed ~ road_type,F=5318.7,0.0,True
+H2  Welch t  risk ~ weekend vs weekday,t=-1.24,0.21451116559567945,False
+H3  chi2  accident ~ weather,"chi2=95.5, dof=4",8.817517033521304e-20,True
+H4  Pearson  congestion ~ safety_risk,r=0.410,0.0,True

@@ -1,0 +1,23 @@
+{
+  "records_analysed": 100000,
+  "districts": 12,
+  "period_start": "2023-01-01",
+  "period_end": "2024-12-27",
+  "panel_cells": 288,
+  "peak_month": "Jun",
+  "top_demand_district": "Kullu",
+  "top_accident_district": "Kinnaur",
+  "top_accident_driver": "Avg_Congestion",
+  "n_clusters": 3,
+  "silhouette_score": 0.487,
+  "n_anomalies": 15,
+  "anomaly_pct": 5.2,
+  "arima_order": [
+    0,
+    1,
+    1
+  ],
+  "forecast_mae": 122.4,
+  "forecast_rmse": 148.2,
+  "forecast_mape_pct": 15.97
+}
