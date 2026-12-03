@@ -13,14 +13,19 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Code style: PEP8](https://img.shields.io/badge/code%20style-PEP8-000000.svg)](https://peps.python.org/pep-0008/)
 [![Status](https://img.shields.io/badge/status-active-success.svg)]()
+[![Research Report](https://img.shields.io/badge/📄_Research_Report-read-0A66C2)](https://github.com/Rishi1106-Data/Himachal-tourism-analytics/blob/main/docs/research_report.md)
 
 <img src="images/dashboard.png" alt="Himachal Tourism Analytics summary dashboard" width="850">
 
 </div>
 
+> 📄 **Read the full research report:** [Research Report — seven-stage study, research questions and decisions for managers](https://github.com/Rishi1106-Data/Himachal-tourism-analytics/blob/main/docs/research_report.md)
+
 ---
 
 ## Table of Contents
+
+- [📄 Research Report](https://github.com/Rishi1106-Data/Himachal-tourism-analytics/blob/main/docs/research_report.md)
 
 - [Project Overview](#project-overview)
 - [Research Motivation](#research-motivation)
