@@ -95,6 +95,18 @@ records over 24 months for every district, aggregated to a district-month panel.
 | RQ4 | Predictive | Time-series model tested on a 60-day holdout and with 9-fold rolling-origin cross-validation |
 | H1–H4 | Descriptive (inferential tests) | Classical hypothesis tests on the trip-level data |
 
+### Techniques selected for each objective
+
+| Research objective | Technique selected |
+|---|---|
+| Understand tourist demand patterns | Exploratory Data Analysis (EDA) |
+| Identify tourism-pressure groups | K-Means clustering |
+| Identify unusual district-month patterns | Isolation Forest |
+| Test differences across groups | ANOVA and Welch's t-test |
+| Test relationships between variables | Chi-square and Pearson correlation |
+| Forecast tourist demand | Time-series forecasting |
+| Identify accident-related drivers | Random Forest regression |
+
 **This is not a causal design.** There is no experiment and no natural
 experiment, so RQ2 is answered as association. Fixed effects remove differences
 that are constant within a district or a calendar month, but not confounders that
