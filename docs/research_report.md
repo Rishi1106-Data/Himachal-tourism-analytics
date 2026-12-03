@@ -69,6 +69,21 @@ which periods are unusual, and how much demand to expect in the coming weeks?
 
 ## Stage 2 — Information areas
 
+### What each information area covers
+
+| Information area | What you wanted to understand |
+|---|---|
+| Tourist demand | Number of tourists and vehicle movements |
+| Geographical distribution | Tourism patterns across 12 districts |
+| Seasonality | Monthly and yearly tourism variations |
+| Traffic congestion | Congestion levels and vehicle speed |
+| Road safety | Accident occurrence and tourist safety risk |
+| Weather and road conditions | Relationship with traffic and accidents |
+| Infrastructure | Infrastructure indicators and tourism pressure |
+| Forecasting | Future tourist demand |
+
+### Information needed for each research question
+
 | Research question | Information needed | Fields used |
 |---|---|---|
 | RQ1 | Volume, congestion, occupancy and connectivity by district and month | `tourist_count`, `congestion_index`, `occupancy`, `gps_signal_strength`, `sensor_status`, `road_type` |
