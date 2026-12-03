@@ -1,0 +1,4 @@
+Contamination,Flags per run,Cells ever flagged,Flagged in >= 80% of seeds,Flagged in every seed,Mean pairwise Jaccard between seeds
+0.02,6.0,10,5,4,0.757
+0.05,15.0,22,12,10,0.762
+0.1,29.0,38,26,20,0.852

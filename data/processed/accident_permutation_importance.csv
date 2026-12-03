@@ -1,0 +1,11 @@
+,Mean rise in held-out MSE,Std across folds,Folds with a rise (%),Rise as % of baseline MSE
+Avg_Congestion,0.851,0.931,83.333,27.822
+Avg_Speed,0.635,0.752,83.333,20.775
+Avg_Safety_Risk,0.332,0.241,100.0,10.864
+Total_Tourists,0.293,0.384,66.667,9.595
+Infrastructure_Index,0.263,0.331,66.667,8.593
+Mountain_Share,0.099,0.151,83.333,3.229
+Avg_GPS,0.041,0.081,66.667,1.328
+Weekend_Share,0.04,0.084,66.667,1.297
+Bad_Weather_Share,0.033,0.061,66.667,1.082
+Tourist_Pressure_Index,-0.03,0.064,50.0,-0.989

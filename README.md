@@ -63,7 +63,8 @@ The pipeline covers the full applied-analytics lifecycle: schema
 validation → data cleaning → feature engineering → exploratory analysis →
 formal hypothesis testing → unsupervised segmentation (K-Means) →
 anomaly detection (Isolation Forest) → time-series forecasting (annual-Fourier SARIMAX, rolling CV) →
-driver analysis (Random Forest) → business and research insights.
+driver analysis (Random Forest, then permutation importance, SHAP and fixed-effects regression) →
+robustness checks on anomaly flags and index weights → business and research insights.
 
 > This began as an M.Sc. Data Science & Management dissertation notebook
 > and has been restructured here into a modular, tested, and documented
@@ -109,7 +110,14 @@ weather, congestion, safety-risk score, and accident flag), can we:
       ARMA errors), report MAE / RMSE / MAPE on a genuine 60-day holdout,
       and compare it with naive, seasonal-naive and the earlier ARIMA using
       9-fold rolling-origin cross-validation.
-- [x] Rank observed accident correlates with a Random-Forest regressor.
+- [x] Rank observed accident correlates with a Random-Forest regressor, then
+      stress-test that ranking: permutation importance on held-out districts,
+      SHAP, correlation-block importance, and Poisson fixed-effects regression.
+- [x] Check how far the anomaly flags can be trusted without an incident
+      register: 30 seeds x 3 contamination levels, plus two second-opinion
+      detectors (Local Outlier Factor, robust Mahalanobis).
+- [x] Test whether the composite-index rankings depend on their weights
+      (+/-20% perturbation, 2,000 draws) and compare with a PCA weighting.
 - [x] Package everything as a tested, reproducible, documented repository.
 
 ## Novelty
@@ -118,7 +126,8 @@ weather, congestion, safety-risk score, and accident flag), can we:
   `Infrastructure_Index` and `Tourist_Pressure_Index` are fixed-weight
   formulas over *observed* signals only — every input and weight is
   documented in [`docs/methodology.md`](docs/methodology.md), so nothing
-  is a fabricated or fitted target.
+  is a fabricated or fitted target — and their district rankings are
+  stress-tested against +/-20% weight changes and a PCA cross-check.
 - **Cluster labels that mean something to a planner.** Rather than
   reporting opaque cluster IDs, clusters are auto-named from the ranking
   of their pressure/accident indicators (e.g. *"High-pressure tourism
@@ -176,9 +185,10 @@ Feature engineering: District × Year × Month panel (288 rows)
         ├──▶ Hypothesis testing (ANOVA, Welch t, χ², Pearson r)
         ├──▶ K-Means clustering  →  cluster validation → PCA view
         ├──▶ Hotspot detection (demand / safety / cluster-based)
-        ├──▶ Isolation Forest anomaly detection
+        ├──▶ Isolation Forest anomaly detection + stability / 2nd-detector checks
+        ├──▶ Index weight sensitivity (+/-20%) + PCA cross-check
         ├──▶ Daily-series seasonal forecasting (60-day holdout + rolling CV)
-        └──▶ Random-Forest accident-driver ranking
+        └──▶ Random-Forest accident drivers → permutation · SHAP · fixed-effects regression
         │
         ▼
 Business & research insights → processed CSVs + serialized models
@@ -193,16 +203,18 @@ flowchart TD
     C --> D["exploratory_analysis.py<br/>EDA figures + hypothesis tests"]
     C --> E["clustering.py<br/>K-Means + PCA"]
     E --> F["hotspot_detection.py<br/>demand / safety hotspots + RF drivers"]
-    E --> G["anomaly_detection.py<br/>Isolation Forest"]
+    E --> G["anomaly_detection.py<br/>Isolation Forest + stability + LOF/MCD"]
+    E --> F2["driver_analysis.py<br/>permutation · SHAP · fixed effects"]
+    C --> S["index_sensitivity.py<br/>weights +/-20% · PCA check"]
     B --> H["forecasting.py<br/>daily series + seasonal SARIMAX + CV"]
-    D & E & F & G & H --> I["visualization.py<br/>shared styling + figure export"]
+    D & E & F & F2 & G & H & S --> I["visualization.py<br/>shared styling + figure export"]
     I --> J["images/*.png"]
-    E & F & G & H --> K["pipeline.py<br/>orchestration"]
+    E & F & F2 & G & H & S --> K["pipeline.py<br/>orchestration"]
     K --> L["data/processed/*.csv<br/>+ models/*.pkl"]
     subgraph Notebook
       M["notebooks/Himachal_Tourism_Analysis.ipynb<br/>narration + figures + insights"]
     end
-    B & C & D & E & F & G & H --> M
+    B & C & D & E & F & F2 & G & H & S --> M
 ```
 
 ## Machine Learning Pipeline
@@ -226,8 +238,8 @@ flowchart LR
 | Language | Python 3.11 |
 | Data handling | pandas, NumPy |
 | Visualisation | Matplotlib, Seaborn |
-| Statistics | SciPy (ANOVA, t-tests, χ², Pearson r) |
-| Machine learning | scikit-learn (KMeans, IsolationForest, RandomForestRegressor, PCA, StandardScaler) |
+| Statistics | SciPy (ANOVA, t-tests, χ², Pearson r, Spearman), statsmodels (Poisson fixed-effects GLM) |
+| Machine learning | scikit-learn (KMeans, IsolationForest, LocalOutlierFactor, MinCovDet, RandomForestRegressor, PCA, StandardScaler), SHAP |
 | Time series | statsmodels (SARIMAX with annual Fourier terms, ARIMA baseline, ADF test) |
 | Model persistence | joblib |
 | Notebook | Jupyter |
@@ -294,7 +306,9 @@ nothing here is a mockup.
 
 More figures (vehicle-type mix, weather/speed distributions, cluster
 sizing, k-selection diagnostics, Isolation-Forest anomalies on the PCA
-map, and Random-Forest accident-driver importance) are in
+map, Random-Forest accident-driver importance, SHAP summary, the
+congestion fixed-effects forest plot, anomaly-flag stability, and index
+weight-sensitivity rank ranges) are in
 [`images/`](images/) and rendered inline in the notebook.
 
 ## Business Insights
@@ -308,14 +322,20 @@ Generated directly from the most recent pipeline run
   sanitation, and crowd-flow investment.
 - **Kinnaur has the highest accident rate per 1,000 trips** — a candidate
   for targeted road-safety spending.
-- **Average congestion is the strongest observed accident correlate** in
-  the Random-Forest ranking — congestion management is a safety lever, not
-  only a convenience one.
+- **Congestion is the top accident correlate in the Random-Forest ranking
+  (impurity and held-out permutation), but that association is mostly
+  between-district and seasonal.** SHAP ranks speed first and congestion
+  third; and once district and calendar-month effects are removed the
+  congestion association is no longer distinguishable from zero (rate ratio
+  0.84 per SD, 95% CI 0.68–1.03). Use it to *locate* hotspots, not as
+  evidence that congestion management alone would cut accidents.
 - Short-term demand is forecastable to **~13% MAPE on the final 60-day
   holdout** (**~17–19% averaged over 9 rolling windows**), enough to inform —
   though not fully automate — rostering of transport and safety resources.
 - **15 anomalous district-months** (≈5.2% of the panel) were flagged for
-  manual operational review.
+  manual operational review; **11 of them are high-confidence** (stable
+  across seeds and also flagged by a second detector) and all 11 sit at the
+  seasonal extremes — June (peak) or February (trough).
 
 ## Results
 
@@ -324,9 +344,10 @@ Generated directly from the most recent pipeline run
 | Data cleaning | 100,000 rows validated · 0 duplicates found · 263 extreme speed/congestion values winsorised |
 | Hypothesis testing | 3 of 4 tests significant at α = 0.05 (see table below) — reported honestly, including the non-significant one |
 | Clustering | k = 3 selected by silhouette · **silhouette = 0.487** · PC1+PC2 explain ~87% of variance |
-| Anomaly detection | 15 / 288 district-months flagged (5.2%), consistent with the 5% contamination prior |
+| Anomaly detection | 15 / 288 district-months flagged (5.2%) · 12 stable across 30 seeds · **11 high / 1 medium / 3 low confidence** (see below) |
 | Forecasting | Fourier-SARIMAX (K = 8 annual harmonics, ARMA(1,1) errors) · **MAE = 102.7** · **RMSE = 132.1** · **MAPE = 12.9%** on a 60-day holdout (previous ARIMA(0,1,1): MAE 122.4, MAPE 16.0%) · 95% interval covered 93% of holdout days |
-| Driver analysis | `Avg_Congestion` ranks as the top observed correlate of district-month accident counts |
+| Driver analysis | `Avg_Congestion` tops impurity and held-out-permutation rankings, but is 3rd by SHAP and its association disappears with district + month fixed effects (rate ratio 0.84/SD, p = 0.10) · RF generalises to unseen districts (R² 0.49 vs 0.44 on random folds) |
+| Index robustness | Infrastructure ranking identical in 2,000 weight draws; Pressure top-3 identical in 100% of draws, other districts move ≤ 5 places · PCA weighting agrees (Spearman 0.99 / 0.985 per cell) |
 
 **Forecast model comparison** (`data/processed/forecast_cv_summary.csv`) —
 9 expanding-window folds, each forecasting 60 days ahead (lower is better):
@@ -361,6 +382,98 @@ H2 not reaching significance is reported as-is — weekend/weekday timing
 alone does not explain safety-risk differences in this dataset; congestion
 and weather-linked factors (H3, H4) are the stronger signals.
 
+### Accident drivers, stress-tested
+
+The first-pass Random-Forest ranking is in-sample and impurity-based, so it was
+re-examined four ways (`src/driver_analysis.py`).
+
+**1. Does the model transfer to unseen districts?** Yes: R² is 0.49 when whole
+districts are held out (6 folds) versus 0.44 on random folds.
+
+**2. Does the ranking survive other importance methods?** Rank of each feature
+(1 = most important; `data/processed/accident_driver_rank_comparison.csv`):
+
+| Feature | Impurity (in-sample) | Permutation (held-out districts) | SHAP |
+|---|---|---|---|
+| `Avg_Congestion` | **1** | **1** | 3 |
+| `Avg_Speed` | 2 | 2 | **1** |
+| `Infrastructure_Index` | 3 | 5 | 2 |
+| `Total_Tourists` | 4 | 4 | 5 |
+| `Avg_Safety_Risk` | 5 | 3 | 4 |
+
+The top spot is method-dependent. Because speed, safety risk, GPS strength,
+mountain share, bad-weather share and the Infrastructure Index are mutually
+correlated (|r| 0.8–0.97), they were also shuffled **as one block** on held-out
+districts: that terrain/speed block raises held-out error by 94%, versus 61%
+for the congestion/volume block, so neither can be crowned alone. SHAP also
+shows congestion's contribution is concentrated: 10 district-months (3.5% of
+the panel) carry 38% of its total SHAP weight, versus 12% for speed — a few
+extreme cells rather than a steady push.
+
+**3. Does the congestion link survive stricter comparisons?** Poisson regression
+of accident counts (trips as exposure), standardised predictors, congestion
+effect as a rate ratio per +1 SD
+(`data/processed/accident_fixed_effects_progression.csv`):
+
+| Model | Rate ratio | 95% CI | p (clustered) |
+|---|---|---|---|
+| M0 congestion only | 1.38 | 1.22 – 1.56 | < 0.001 |
+| M1 + weather, weekend, occupancy | 1.28 | 1.20 – 1.37 | < 0.001 |
+| M2 + district fixed effects | 1.10 | 1.02 – 1.18 | 0.011 |
+| **M3 + district and month fixed effects** | **0.84** | 0.68 – 1.03 | 0.100 |
+| M4 M3 + safety risk and speed | 0.99 | 0.61 – 1.59 | 0.952 |
+
+The congestion-accident association shrinks at each step and is gone once
+district and calendar-month effects are removed: congested districts and the
+summer peak are also riskier for other reasons, and within a district and month
+there is no reliable evidence that more congestion means more accidents. This
+does *not* show congestion is harmless (the interval is wide) — only that the
+headline ranking should not be read as an effect.
+
+### Are the anomaly flags trustworthy?
+
+No incident register exists, so trust was probed indirectly
+(`src/anomaly_detection.py`):
+
+| Contamination | Flags / run | Cells ever flagged | Flagged in ≥ 80% of 30 seeds | Mean pairwise Jaccard between seeds |
+|---|---|---|---|---|
+| 2% | 6 | 10 | 5 | 0.76 |
+| **5% (used)** | 15 | 22 | 12 | 0.76 |
+| 10% | 29 | 38 | 26 | 0.85 |
+
+Of the 15 baseline flags, 12 are stable and 3 are seed-dependent. Two other
+detectors were run on the same data: Local Outlier Factor agrees on 10 of the 15
+(Jaccard 0.50) and a robust Mahalanobis distance on only 4 (0.15) — they measure
+different kinds of "unusual", so full agreement is not expected. Confidence
+tiers (`data/processed/anomaly_confidence.csv`):
+
+- **High (11)** — stable *and* flagged by a second detector: Kullu 2023-06, 2024-02, 2024-06;
+  Lahaul & Spiti 2023-06, 2024-02, 2024-06; Kinnaur 2024-06; Mandi 2023-06;
+  Shimla 2024-06; Chamba 2024-02; Solan 2023-02.
+- **Medium (1)** — stable only: Hamirpur 2023-02.
+- **Low (3)** — seed-dependent: Lahaul & Spiti 2023-09, 2023-12, 2024-12.
+
+All 11 high-confidence cells are June (the demand peak) or February (the
+trough), i.e. the detector is largely picking out the seasonal extremes; the
+features are not seasonally adjusted.
+
+### Do the composite indices depend on their weights?
+
+Every weight was scaled by up to ±20% (one at a time, and jointly over 2,000
+random draws) and district rankings compared with the baseline
+(`src/index_sensitivity.py`):
+
+| Index | District ranking under perturbation | PCA cross-check (PC1 vs index) |
+|---|---|---|
+| Infrastructure | Identical in all 2,000 draws (ρ = 1.00) | Cells ρ = 0.99, districts ρ = 1.00 |
+| Tourist Pressure | Top 3 identical in 100% of draws; other districts move ≤ 5 places (min district ρ = 0.89) | Cells ρ = 0.985, districts ρ = 0.90 |
+
+The rankings are driven by the components, not the arbitrary weights. One
+component, `sensor_continuity`, barely varies across the panel (std 0.02), so its
+nominal 20% weight carries only ≈2% of the Infrastructure Index's real
+influence (GPS strength ≈56%). Robustness to weights is not validation: the
+indices are still unchecked against official records.
+
 ## Business Value by Stakeholder
 
 The analysis surfaces *decision-relevant signals*, not operational
@@ -370,11 +483,11 @@ against their own systems before acting.
 | Stakeholder | How this analysis could help |
 |---|---|
 | **State Tourism Department** | Seasonal demand curve and district ranking to prioritise infrastructure and marketing spend. |
-| **Traffic Police** | District-level accident-rate ranking and congestion as the top observed accident correlate, to target enforcement and driver advisories. |
+| **Traffic Police** | District-level accident-rate ranking, plus the finding that speed/terrain and congestion blocks both associate with accidents, to target enforcement and advisories. |
 | **Hotels & Homestays** | Seasonality curve to plan staffing, pricing, and inventory around the June peak and shoulder months. |
 | **Restaurants & Local Vendors** | District-level demand ranking to time inventory and staffing near high-traffic areas. |
 | **Travel Agencies** | Cluster labels (e.g. high-pressure vs low-strain districts) to set expectations and package itineraries. |
-| **Emergency Services** | Anomalous district-month flags and accident hotspots to inform readiness positioning. |
+| **Emergency Services** | High-confidence anomalous district-months and accident hotspots to inform readiness positioning. |
 | **Infrastructure Planners** | `Infrastructure_Index` components (GPS coverage, congestion, sensor intermittency, mountain-road share) to identify connectivity gaps. |
 
 No claim is made that this dataset or pipeline is currently deployed by
@@ -409,17 +522,28 @@ any of the organisations above.
 
 ## Limitations
 
-- Composite indices are fixed-weight formulas over observed proxies, not
-  audited ground-truth infrastructure data.
-- Anomaly detection is unsupervised; there is no verified incident
-  register to compute precision/recall against.
+- Composite indices are fixed-weight formulas over observed proxies. Their
+  rankings are stable to +/-20% weight changes and agree with a PCA
+  weighting, so they reflect the components rather than the weights — but
+  they are **still not validated against official infrastructure or capacity
+  records**, which needs outside data. One component (`sensor_continuity`)
+  barely varies, so its nominal 20% weight carries ≈2% of the real influence.
+- Anomaly detection is unsupervised; there is still no verified incident
+  register to compute precision/recall against. Stability across seeds and
+  agreement with Local Outlier Factor raise confidence in 11 of the 15
+  flags, but those are all seasonal extremes (the features are not
+  seasonally adjusted), and the robust-Mahalanobis detector agrees on only 4.
 - The forecast now models the annual cycle explicitly (Fourier terms), but
   with only ~2 yearly cycles the seasonal shape is estimated from very
   little history: it ties the seasonal-naive baseline in cross-validation,
   and its 95% prediction intervals under-cover in the high season
   (≈78–80% in two summer folds). Weekly seasonality showed no signal.
-- Random-Forest feature importance reflects **association**, not a
-  causal mechanism.
+- Accident-driver results reflect **association**, not a causal mechanism.
+  Fixed effects remove district-level and calendar-month confounding, but not
+  anything that varies within a district-month, and with only 12 districts the
+  district-clustered standard errors are approximate (an HC1 p-value is given
+  alongside). Many predictors are strongly collinear (|r| up to 0.97), so
+  single-feature importances are unstable — hence the block analysis.
 - The dataset, while realistic in structure, is a stand-in for genuine
   government/IoT telemetry (see `data/data_dictionary.md`); conclusions
   should be validated against real operational data before use in
@@ -430,9 +554,12 @@ any of the organisations above.
 - Multi-year data (and Prophet / LSTM comparisons) to pin down the annual
   seasonal shape, plus conformal or bootstrap intervals to fix the
   high-season under-coverage.
-- Fuse official accident and road-quality registers to move from
-  association (Random Forest) toward causal or quasi-experimental
-  analysis.
+- Fuse official accident and road-quality registers, and look for a natural
+  experiment (a road closure or policy change) for a difference-in-differences
+  design, to move from association toward causal analysis.
+- Validate the anomaly flags against a dated list of real incidents
+  (landslides, road closures) and the indices against official arrival and
+  accident statistics; seasonally adjust the anomaly features.
 - Real-time streaming scoring of the clustering and anomaly-detection
   models on a live IoT feed.
 - Geospatial hotspot mapping (e.g. kernel density estimation over
@@ -464,6 +591,9 @@ himachal-tourism-analytics/
 │   │   ├── forecast_cv_summary.csv
 │   │   ├── forecast_cv_folds.csv
 │   │   ├── forecast_holdout_comparison.csv
+│   │   ├── accident_*.csv           (permutation, SHAP, fixed-effects, rank comparison)
+│   │   ├── anomaly_*.csv            (stability, detector overlap, confidence tiers)
+│   │   ├── index_*.csv              (effective weights, sensitivity, PCA, rank ranges)
 │   │   ├── hypothesis_test_results.csv
 │   │   ├── pipeline_summary.json
 │   │   └── models/                 (gitignored — regenerate locally)
@@ -480,7 +610,9 @@ himachal-tourism-analytics/
 │   ├── exploratory_analysis.py
 │   ├── clustering.py
 │   ├── hotspot_detection.py
+│   ├── driver_analysis.py
 │   ├── anomaly_detection.py
+│   ├── index_sensitivity.py
 │   ├── forecasting.py
 │   ├── visualization.py
 │   └── pipeline.py                 # end-to-end orchestration
@@ -504,6 +636,10 @@ himachal-tourism-analytics/
 │   ├── daily_demand_series.png
 │   ├── forecast_vs_actual.png
 │   ├── forecast_model_comparison.png
+│   ├── accident_shap_summary.png
+│   ├── accident_congestion_adjustment.png
+│   ├── anomaly_stability.png
+│   ├── index_weight_sensitivity.png
 │   └── accident_driver_importance.png
 │
 └── docs/
@@ -515,7 +651,7 @@ himachal-tourism-analytics/
 **Option A — pip**
 
 ```bash
-git clone https://github.com/<your-username>/himachal-tourism-analytics.git
+git clone https://github.com/Rishi1106-Data/himachal-tourism-analytics.git
 cd himachal-tourism-analytics
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
@@ -524,7 +660,7 @@ pip install -r requirements.txt
 **Option B — conda**
 
 ```bash
-git clone https://github.com/<your-username>/himachal-tourism-analytics.git
+git clone https://github.com/Rishi1106-Data/himachal-tourism-analytics.git
 cd himachal-tourism-analytics
 conda env create -f environment.yml
 conda activate himachal-tourism-analytics

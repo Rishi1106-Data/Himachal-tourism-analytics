@@ -1,0 +1,4 @@
+,Mean rise in held-out MSE,Std across folds,Folds with a rise (%),Rise as % of baseline MSE
+Avg_Speed (+5 correlated),2.866,2.344,100.0,93.708
+Avg_Congestion (+2 correlated),1.87,1.524,100.0,61.157
+Weekend_Share,0.059,0.098,66.667,1.931

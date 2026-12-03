@@ -1,0 +1,15 @@
+Index,Weight changed,District Spearman rho,Top-3 unchanged,Max rank shift
+Infrastructure,gps_signal -20%,1.0,True,0
+Infrastructure,gps_signal +20%,1.0,True,0
+Infrastructure,low_congestion -20%,1.0,True,0
+Infrastructure,low_congestion +20%,1.0,True,0
+Infrastructure,sensor_continuity -20%,1.0,True,0
+Infrastructure,sensor_continuity +20%,1.0,True,0
+Infrastructure,low_mountain_share -20%,1.0,True,0
+Infrastructure,low_mountain_share +20%,1.0,True,0
+Pressure,tourist_volume -20%,0.993,True,1
+Pressure,tourist_volume +20%,0.972,True,2
+Pressure,congestion -20%,0.944,True,3
+Pressure,congestion +20%,0.965,True,2
+Pressure,occupancy -20%,0.979,True,2
+Pressure,occupancy +20%,0.993,True,1

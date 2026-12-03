@@ -23,6 +23,37 @@ def minmax(series: pd.Series) -> pd.Series:
     return (series - series.min()) / (rng + 1e-9)
 
 
+def index_components(panel: pd.DataFrame) -> dict[str, pd.DataFrame]:
+    """The [0, 1]-scaled inputs of each composite index, one column per
+    component, in the order of `config.INFRA_WEIGHTS` / `config.PRESSURE_WEIGHTS`.
+
+    Kept separate from the weighting so the weights can be perturbed in the
+    sensitivity analysis (`index_sensitivity.py`) without re-deriving inputs.
+    """
+    infra = pd.DataFrame({
+        "gps_signal": minmax(panel["Avg_GPS"]),
+        "low_congestion": 1 - minmax(panel["Avg_Congestion"]),
+        "sensor_continuity": 1 - panel["Intermittent_Share"],
+        "low_mountain_share": 1 - panel["Mountain_Share"],
+    })
+    pressure = pd.DataFrame({
+        "tourist_volume": minmax(panel["Total_Tourists"]),
+        "congestion": minmax(panel["Avg_Congestion"]),
+        "occupancy": minmax(panel["Avg_Occupancy"]),
+    })
+    return {"Infrastructure": infra, "Pressure": pressure}
+
+
+def weighted_index(components: pd.DataFrame, weights: dict) -> pd.Series:
+    """100 x weighted sum of the components (weights as in `config`),
+    rounded to 2 decimals. Summed left to right, exactly as the original
+    inline formula, so the published index values are unchanged."""
+    total = 0
+    for name in components.columns:
+        total = total + weights[name] * components[name]
+    return (100 * total).round(2)
+
+
 def build_panel(df: pd.DataFrame) -> pd.DataFrame:
     """Aggregate cleaned trip-level rows into a District x Year x Month panel.
 
@@ -61,18 +92,10 @@ def build_panel(df: pd.DataFrame) -> pd.DataFrame:
     panel["Bad_Weather_Share"] = share("weather", lambda s: s.isin(config.BAD_WEATHER).mean())
     panel["Intermittent_Share"] = share("sensor_status", lambda s: (s == "Intermittent").mean())
 
-    panel["Infrastructure_Index"] = (100 * (
-        0.40 * minmax(panel["Avg_GPS"]) +
-        0.25 * (1 - minmax(panel["Avg_Congestion"])) +
-        0.20 * (1 - panel["Intermittent_Share"]) +
-        0.15 * (1 - panel["Mountain_Share"])
-    )).round(2)
-
-    panel["Tourist_Pressure_Index"] = (100 * (
-        0.50 * minmax(panel["Total_Tourists"]) +
-        0.30 * minmax(panel["Avg_Congestion"]) +
-        0.20 * minmax(panel["Avg_Occupancy"])
-    )).round(2)
+    panel["Infrastructure_Index"] = weighted_index(index_components(panel)["Infrastructure"],
+                                                   config.INFRA_WEIGHTS)
+    panel["Tourist_Pressure_Index"] = weighted_index(index_components(panel)["Pressure"],
+                                                     config.PRESSURE_WEIGHTS)
 
     panel["Accident_Rate_per1k"] = (1000 * panel["Accidents"] / panel["Trip_Records"]).round(3)
     panel["Period"] = panel["year"].astype(str) + "-" + panel["month"].astype(str).str.zfill(2)

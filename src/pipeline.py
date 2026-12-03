@@ -25,8 +25,8 @@ import numpy as np
 import pandas as pd
 
 from . import (anomaly_detection, clustering, config, data_preprocessing,
-               exploratory_analysis, feature_engineering, forecasting,
-               hotspot_detection)
+               driver_analysis, exploratory_analysis, feature_engineering,
+               forecasting, hotspot_detection, index_sensitivity)
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 logger = logging.getLogger(__name__)
@@ -75,10 +75,42 @@ def main() -> dict:
     importance = hotspot_detection.accident_driver_importance(features)
     hotspot_detection.plot_driver_importance(importance)
 
+    # 5b. Accident drivers, re-examined (out-of-district permutation, SHAP, fixed effects)
+    oos_r2 = driver_analysis.out_of_sample_r2(features)
+    blocks = driver_analysis.correlation_blocks(features)
+    perm_single = driver_analysis.oos_permutation_importance(features)
+    perm_blocks = driver_analysis.oos_permutation_importance(features, blocks=blocks)
+    shap_table, shap_values, shap_X = driver_analysis.shap_importance(features)
+    driver_analysis.plot_shap_summary(shap_values, shap_X)
+    fe_progression, fe_full = driver_analysis.fixed_effects_models(features)
+    driver_analysis.plot_congestion_adjustment(fe_progression)
+    rank_cmp = pd.DataFrame({
+        "Impurity (in-sample)": importance.rank(ascending=False),
+        "Permutation (held-out districts)": perm_single["Mean rise in held-out MSE"].rank(ascending=False),
+        "SHAP (mean |value|)": shap_table["Mean |SHAP| (accidents/month)"].rank(ascending=False),
+    }).astype(int).sort_values("Impurity (in-sample)")
+    fe_pooled = fe_progression.iloc[0]
+    fe_strict = fe_progression.iloc[3]
+
+    # 5c. Do the composite indices depend on their (judgement-call) weights?
+    ix_effective = index_sensitivity.effective_weights(features)
+    ix_oat = index_sensitivity.one_at_a_time(features)
+    ix_mc, ix_ranges = index_sensitivity.monte_carlo(features)
+    ix_pca = index_sensitivity.pca_crosscheck(features)
+    index_sensitivity.plot_rank_ranges(ix_ranges)
+
     # 6. Anomaly detection -------------------------------------------------------------
     features, iso = anomaly_detection.detect_anomalies(features, X_scaled)
     anomaly_detection.plot_anomalies_on_pca(pcs, features, evr)
     anomaly_cmp = anomaly_detection.anomaly_summary(features)
+    stability = anomaly_detection.isolation_stability(X_scaled)
+    features = pd.concat([features, anomaly_detection.second_opinion_detectors(X_scaled)], axis=1)
+    stable_mask = stability["freqs"][config.ISOLATION_CONTAMINATION] >= config.ANOMALY_STABLE_THRESHOLD
+    detector_overlap = anomaly_detection.detector_overlap(features, stable_mask)
+    features = anomaly_detection.confidence_table(
+        features, stability["freqs"][config.ISOLATION_CONTAMINATION])
+    anomaly_detection.plot_anomaly_stability(features)
+    tiers = features["Anomaly_Confidence"].value_counts()
 
     # 7. Forecasting ---------------------------------------------------------------------
     daily, n_missing = forecasting.build_daily_series(df_clean)
@@ -107,6 +139,28 @@ def main() -> dict:
     result["cv_results"].to_csv(config.PROCESSED_DIR / "forecast_cv_folds.csv", index=False)
     result["holdout_comparison"].to_csv(config.PROCESSED_DIR / "forecast_holdout_comparison.csv")
 
+    out = config.PROCESSED_DIR
+    oos_r2.to_csv(out / "accident_oos_r2.csv", index=False)
+    perm_single.to_csv(out / "accident_permutation_importance.csv")
+    perm_blocks.to_csv(out / "accident_permutation_blocks.csv")
+    shap_table.to_csv(out / "accident_shap_importance.csv")
+    rank_cmp.to_csv(out / "accident_driver_rank_comparison.csv")
+    fe_progression.to_csv(out / "accident_fixed_effects_progression.csv", index=False)
+    fe_full.to_csv(out / "accident_fixed_effects_full_model.csv")
+    stability["agreement"].to_csv(out / "anomaly_stability_summary.csv", index=False)
+    detector_overlap.to_csv(out / "anomaly_detector_overlap.csv", index=False)
+    features.loc[features["Anomaly_Confidence"] != "",
+                 ["district", "Period", "Anomaly", "IF_Flag_Freq", "LOF_Flag", "MCD_Flag",
+                  "Anomaly_Confidence"]].sort_values(["Anomaly_Confidence", "IF_Flag_Freq"],
+                                                    ascending=[True, False]
+                                                    ).to_csv(out / "anomaly_confidence.csv", index=False)
+    ix_effective.to_csv(out / "index_effective_weights.csv", index=False)
+    ix_oat.to_csv(out / "index_sensitivity_one_at_a_time.csv", index=False)
+    ix_mc.to_csv(out / "index_sensitivity_monte_carlo.csv", index=False)
+    ix_pca.to_csv(out / "index_pca_crosscheck.csv", index=False)
+    for name, rr in ix_ranges.items():
+        rr.to_csv(out / f"index_rank_range_{name.lower()}.csv")
+
     # 9. Persist fitted models --------------------------------------------------------------
     joblib.dump(scaler, config.MODELS_DIR / "scaler.pkl")
     joblib.dump(kmeans, config.MODELS_DIR / "kmeans_model.pkl")
@@ -124,10 +178,26 @@ def main() -> dict:
         "top_demand_district": str(top_d.index[0]),
         "top_accident_district": str(acc_d.index[0]),
         "top_accident_driver": str(importance.index[0]),
+        "accident_oos_r2_random_folds": float(oos_r2.loc[0, "R2"]),
+        "accident_oos_r2_leave_districts_out": float(oos_r2.loc[1, "R2"]),
+        "accident_top_driver_permutation": str(perm_single.index[0]),
+        "accident_top_driver_shap": str(shap_table.index[0]),
+        "accident_top_correlation_block": str(perm_blocks.index[0]),
+        "congestion_irr_per_sd_pooled": float(fe_pooled["Congestion IRR per 1 SD"]),
+        "congestion_irr_per_sd_district_month_fe": float(fe_strict["Congestion IRR per 1 SD"]),
+        "congestion_p_district_month_fe": float(fe_strict["p (district-clustered)"]),
         "n_clusters": int(k_opt),
         "silhouette_score": round(float(cluster_validation.loc[0, "Score"]), 3),
         "n_anomalies": int(features["Anomaly"].sum()),
         "anomaly_pct": round(100 * float(features["Anomaly"].mean()), 1),
+        "anomalies_high_confidence": int(tiers.get("High", 0)),
+        "anomalies_medium_confidence": int(tiers.get("Medium", 0)),
+        "anomalies_low_confidence": int(tiers.get("Low", 0)),
+        "anomalies_stable_in_isolation_forest": int(features["Stable_Anomaly"].sum()),
+        "infra_index_district_rho_min": float(ix_mc.loc[0, "District rho (min)"]),
+        "pressure_index_district_rho_min": float(ix_mc.loc[1, "District rho (min)"]),
+        "pressure_index_top3_identical_pct": float(ix_mc.loc[1, "Draws with identical top-3 (%)"]),
+        "pressure_index_largest_rank_range": int(ix_mc.loc[1, "Largest rank range (places)"]),
         "forecast_model": "Fourier-SARIMAX (annual harmonics, ARMA errors, log1p scale)",
         "forecast_fourier_k": int(result["fourier_k"]),
         "forecast_error_order": list(result["best_order"]),

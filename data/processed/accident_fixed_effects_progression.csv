@@ -1,0 +1,6 @@
+Model,Congestion IRR per 1 SD,95% CI low,95% CI high,p (district-clustered),p (HC1),Deviance / df
+M0 congestion only,1.378,1.22,1.556,0.0,0.0,2.03
+"M1 + weather, weekend, occupancy",1.282,1.202,1.366,0.0,0.0,1.44
+M2 + district fixed effects,1.099,1.022,1.181,0.011,0.063,1.2
+M3 + district and month fixed effects,0.841,0.684,1.033,0.1,0.068,1.16
+M4 M3 + safety risk and speed,0.985,0.612,1.587,0.952,0.945,1.16

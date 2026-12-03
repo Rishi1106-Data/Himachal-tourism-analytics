@@ -92,6 +92,28 @@ SEASONAL_NAIVE_LAG = 364                # days; a whole number of weeks (same we
 CV_STEP = 30                            # days between successive forecast origins
 CV_MIN_TRAIN = 420                      # smallest training window (> 1 full year)
 
+# Composite-index weights (each component is scaled to [0, 1] first).
+# Order matches `feature_engineering.index_components()`.
+INFRA_WEIGHTS = {"gps_signal": 0.40, "low_congestion": 0.25,
+                 "sensor_continuity": 0.20, "low_mountain_share": 0.15}
+PRESSURE_WEIGHTS = {"tourist_volume": 0.50, "congestion": 0.30, "occupancy": 0.20}
+
+# Index weight-sensitivity analysis
+SENSITIVITY_PERTURBATION = 0.20   # each weight is scaled by U(1 - p, 1 + p)
+SENSITIVITY_DRAWS = 2000          # Monte-Carlo weight draws per index
+
+# Anomaly-flag stability
+ANOMALY_CONTAMINATIONS = (0.02, 0.05, 0.10)  # contamination levels swept
+ANOMALY_N_SEEDS = 30                         # Isolation Forest seeds per level
+ANOMALY_STABLE_THRESHOLD = 0.80              # share of seeds that must flag a cell
+LOF_NEIGHBORS = 20                           # second detector: Local Outlier Factor
+
+# Accident-driver analysis
+DRIVER_CV_SPLITS = 6              # leave-districts-out folds (12 districts)
+PERMUTATION_REPEATS = 20          # shuffles per feature per fold
+CORRELATION_BLOCK_THRESHOLD = 0.70  # |r| above which features form one block
+FE_COVARIATES = ["Avg_Congestion", "Bad_Weather_Share", "Weekend_Share", "Avg_Occupancy"]
+
 # Plot styling applied wherever `visualization.set_style()` is called
 PLOT_STYLE = {
     "figure.figsize": (11, 5), "figure.dpi": 110,

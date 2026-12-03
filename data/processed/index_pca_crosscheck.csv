@@ -1,0 +1,3 @@
+Index,PC1 variance explained (%),Cell-level Spearman rho,District Spearman rho,District Kendall tau,Top-3 districts agree,Largest PC1 loading
+Infrastructure,69.7,0.989,1.0,1.0,True,gps_signal
+Pressure,68.4,0.985,0.902,0.727,True,tourist_volume

@@ -1,0 +1,8 @@
+Index,Component,Nominal weight,Std dev (0-1 scale),Effective share
+Infrastructure,gps_signal,0.4,0.325,0.558
+Infrastructure,low_congestion,0.25,0.265,0.284
+Infrastructure,sensor_continuity,0.2,0.022,0.019
+Infrastructure,low_mountain_share,0.15,0.216,0.139
+Pressure,tourist_volume,0.5,0.143,0.369
+Pressure,congestion,0.3,0.265,0.41
+Pressure,occupancy,0.2,0.213,0.22

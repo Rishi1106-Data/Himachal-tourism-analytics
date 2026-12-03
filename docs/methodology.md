@@ -103,7 +103,7 @@ already flagged by the clustering step as high-pressure or
 elevated-accident regimes. A Random-Forest regressor (`Accidents ~`
 panel features) then ranks the observed correlates of accident counts by
 impurity-based feature importance, to help prioritise interventions at
-the identified hotspots.
+the identified hotspots. That first-pass ranking is re-examined in section 11.
 
 ## 9. Anomaly detection
 
@@ -113,6 +113,24 @@ district-months whose combination of demand/congestion/accidents is
 unusual enough to warrant manual review. Anomalies are cross-checked by
 comparing mean indicators for normal vs anomalous cells and by overlaying
 them on the existing PCA map.
+
+**Trustworthiness checks** (no incident register exists, so these are
+indirect):
+
+- `isolation_stability()` refits the Isolation Forest over 30 seeds at
+  contamination 2%, 5% and 10% and records, for every cell, the share of
+  seeds that flag it. A cell flagged in ≥ 80% of seeds at 5% is *stable*.
+- `second_opinion_detectors()` runs two differently built detectors at the
+  same 5% rate: Local Outlier Factor (local density, 20 neighbours) and a
+  robust Mahalanobis distance from a Minimum Covariance Determinant fit
+  (global, elliptical). `detector_overlap()` reports their Jaccard overlap.
+- `confidence_table()` assigns tiers: **High** = stable Isolation-Forest flag
+  that LOF or MCD also flags; **Medium** = stable only; **Low** = baseline
+  flag that is seed-dependent. The baseline `Anomaly` column (seed 42) is
+  unchanged.
+
+A flag still means "the data pattern is unusual", never "an incident
+occurred".
 
 ## 10. Time-series forecasting
 
@@ -146,20 +164,73 @@ them on the existing PCA map.
 A Random-Forest regressor predicts panel-level `Accidents` from ten
 observed features (volume, speed, congestion, safety risk, GPS,
 mountain-road share, bad-weather share, weekend share, and the two
-composite indices). Impurity-based feature importances rank the strongest
-observed correlates — this is an **associative**, not causal, ranking.
+composite indices). Impurity-based feature importances give a first-pass
+ranking. It is in-sample, biased towards features with many distinct values,
+and splits credit unpredictably among correlated inputs, so
+`src/driver_analysis.py` re-examines it:
+
+1. **Out-of-district validation** - R² under random 5-fold versus
+   leave-districts-out (6-fold `GroupKFold`) cross-validation.
+2. **Permutation importance on held-out districts** - the rise in held-out
+   squared error when a feature is shuffled (20 repeats per fold), averaged
+   over folds, with the share of folds showing a rise.
+3. **Correlation blocks** - features are grouped by hierarchical clustering on
+   1 - |r| (cut at |r| > 0.70) and each block is shuffled as one unit, so
+   correlated features cannot mask each other. Three blocks result: a
+   speed/safety-risk/GPS/mountain/weather/infrastructure block, a
+   congestion/volume/pressure block, and weekend share.
+4. **SHAP** (`TreeExplainer`) - mean |SHAP| per feature plus the direction of
+   its effect (Spearman of feature value vs SHAP value).
+5. **Fixed-effects count regression** - a Poisson GLM of `Accidents` with
+   `log(Trip_Records)` as exposure and standardised predictors, built up in five
+   steps: congestion only; + weather, weekend share and occupancy; + district
+   fixed effects; + calendar-month fixed effects; and a sensitivity model that
+   also adds safety risk and speed (likely *consequences* of congestion and
+   road conditions rather than independent causes, so excluded from the
+   preferred model). Standard errors are clustered by district; because there are
+   only 12 clusters an HC1 p-value is reported alongside. Within-district VIFs
+   of the covariates are all below 1.3.
+
+These checks show how much of the headline association survives stricter
+comparisons; they do not make the analysis causal - anything that varies within
+a district-month can still drive both congestion and accidents.
+
+## 12. Robustness of the composite indices
+
+`src/index_sensitivity.py` asks whether the district rankings depend on the
+judgement-call weights, using no outside data:
+
+- `effective_weights()` - nominal weight versus effective influence (weight x
+  component spread, normalised). A near-constant component contributes little
+  whatever its nominal weight.
+- `one_at_a_time()` - each weight scaled by 0.8 and 1.2 in turn (weights
+  renormalised), comparing district rankings with the baseline.
+- `monte_carlo()` - all weights scaled jointly by U(0.8, 1.2), 2,000 draws;
+  reports rank correlations, top-3 retention and each district's best-to-worst
+  rank.
+- `pca_crosscheck()` - first principal component of each index's standardised
+  components, compared with the fixed-weight index (Spearman, Kendall).
+
+Stability to the weights shows the ranking is driven by the components; it
+does not validate the indices against official records.
 
 ## Known limitations
 
 - The composite indices (`Infrastructure_Index`, `Tourist_Pressure_Index`)
-  are transparent, fixed-weight formulas over observed proxies — they are
-  **not** audited, ground-truth infrastructure or capacity measurements.
+  are transparent, fixed-weight formulas over observed proxies. Their
+  rankings are robust to +/-20% weight changes (section 12) but they are
+  **not** validated against audited infrastructure or capacity records.
 - Anomaly labels are unsupervised; there is no verified incident register
-  to validate precision/recall against.
+  to validate precision/recall against. Stability and second-detector checks
+  (section 9) raise confidence but do not replace that, and the
+  high-confidence flags are seasonal extremes because the features are not
+  seasonally adjusted.
 - The forecast models the annual cycle with Fourier terms, but with only
   ~2 yearly cycles the seasonal shape is estimated from little history. In
   cross-validation it ties the seasonal-naive baseline rather than beating
   it, and its 95% prediction intervals under-cover in the high season.
   More years of data would help (see README → Future Scope).
-- Random-Forest feature importance describes association strength within
-  this dataset, not a causal mechanism.
+- Accident-driver results (section 11) describe association within this
+  dataset, not a causal mechanism: fixed effects remove district and
+  calendar-month confounding but not within-district-month confounders, and
+  12 clusters make clustered standard errors approximate.

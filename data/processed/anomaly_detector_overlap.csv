@@ -1,0 +1,7 @@
+Detector A,Detector B,Both flag,Jaccard overlap
+Isolation Forest (baseline seed),Isolation Forest (stable),12,0.8
+Isolation Forest (baseline seed),Local Outlier Factor,10,0.5
+Isolation Forest (baseline seed),Robust Mahalanobis (MCD),4,0.15
+Isolation Forest (stable),Local Outlier Factor,10,0.59
+Isolation Forest (stable),Robust Mahalanobis (MCD),3,0.12
+Local Outlier Factor,Robust Mahalanobis (MCD),2,0.07

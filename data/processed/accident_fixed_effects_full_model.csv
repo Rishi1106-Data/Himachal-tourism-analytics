@@ -1,0 +1,5 @@
+,IRR per 1 SD,95% CI low,95% CI high,p (district-clustered)
+Avg_Congestion,0.841,0.684,1.033,0.1
+Bad_Weather_Share,1.284,0.985,1.674,0.064
+Weekend_Share,0.901,0.814,0.996,0.042
+Avg_Occupancy,1.068,0.992,1.151,0.081

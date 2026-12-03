@@ -1,0 +1,11 @@
+,Mean |SHAP| (accidents/month),Direction (rho of value vs SHAP)
+Avg_Speed,0.547,-0.791
+Infrastructure_Index,0.382,-0.756
+Avg_Congestion,0.334,0.445
+Avg_Safety_Risk,0.326,0.632
+Total_Tourists,0.262,0.893
+Weekend_Share,0.09,-0.655
+Avg_GPS,0.087,-0.726
+Mountain_Share,0.084,0.517
+Bad_Weather_Share,0.078,-0.078
+Tourist_Pressure_Index,0.064,0.612

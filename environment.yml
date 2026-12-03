@@ -17,3 +17,4 @@ dependencies:
   - pip
   - pip:
       - tqdm>=4.66
+      - shap>=0.44,<0.47

@@ -58,6 +58,12 @@ def accident_driver_importance(features: pd.DataFrame,
     `Accidents` per district-month — ranks the observed factors most
     associated with recorded accident counts, to prioritise interventions
     at the identified hotspots.
+
+    This is the *first-pass*, in-sample ranking. It is impurity-based, so it
+    favours features with many distinct values and splits credit unpredictably
+    among correlated inputs, and it says nothing about direction or causation.
+    `driver_analysis.py` re-examines it with out-of-district permutation
+    importance, SHAP and fixed-effects regression.
     """
     rf = RandomForestRegressor(n_estimators=400, random_state=random_state, n_jobs=-1)
     rf.fit(features[rf_features], features["Accidents"])
