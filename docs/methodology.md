@@ -3,6 +3,20 @@
 This document describes the end-to-end analytical methodology implemented
 in `src/pipeline.py` and narrated in `notebooks/Himachal_Tourism_Analysis.ipynb`.
 
+The sections follow the seven stages of the business research process. Stages
+1–3 (research problem, research questions, information areas and research
+design) and the decisions in Stage 7 are written up in
+[`research_report.md`](research_report.md).
+
+| Research stage | Sections of this document |
+|---|---|
+| 1–3. Problem, information areas, research design | see [`research_report.md`](research_report.md) |
+| 4–5. Sampling design & data collection | 1–4 |
+| 6. Data analysis & interpretation | 5–12 |
+| 7. Reporting & presentation | Known limitations; decisions in `research_report.md` |
+
+> **Stages 4–5 — Sampling design & data collection**
+
 ## 1. Data ingestion & validation
 
 `src/data_preprocessing.py::load_dataset` reads the raw CSV and parses
@@ -57,6 +71,8 @@ x 12 months = 288 rows) with:
     (each input min-max scaled to [0, 1] before weighting)
 - `Accident_Rate_per1k` — accidents normalised per 1,000 trip records, so
   districts with different traffic volumes are compared fairly.
+
+> **Stage 6 — Data analysis & interpretation**
 
 ## 5. Exploratory data analysis
 
@@ -213,6 +229,8 @@ judgement-call weights, using no outside data:
 
 Stability to the weights shows the ranking is driven by the components; it
 does not validate the indices against official records.
+
+> **Stage 7 — Reporting & presentation**
 
 ## Known limitations
 

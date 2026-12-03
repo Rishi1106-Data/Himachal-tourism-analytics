@@ -166,7 +166,16 @@ parking sensors, and highway cameras. Vehicle identifiers are synthetic.
 The full methodology — schema validation, cleaning rules, panel
 construction, hypothesis-test design, clustering procedure, anomaly
 detection, and forecasting procedure — is documented in
-[`docs/methodology.md`](docs/methodology.md). Summary:
+[`docs/methodology.md`](docs/methodology.md).
+
+The project is also written up as a research study in
+[`docs/research_report.md`](docs/research_report.md), following the seven
+stages of the business research process: problem identification, information
+areas, research design, sampling design, data collection, analysis and
+interpretation, and reporting. It states four research questions, answers each
+one, and ends with a *Decision for the manager* table.
+
+Pipeline summary:
 
 ```
 Raw CSV (100,000 rows, 21 cols)
@@ -643,7 +652,8 @@ himachal-tourism-analytics/
 │   └── accident_driver_importance.png
 │
 └── docs/
-    └── methodology.md
+    ├── methodology.md
+    └── research_report.md          # the study written up in seven research stages
 ```
 
 ## Installation
