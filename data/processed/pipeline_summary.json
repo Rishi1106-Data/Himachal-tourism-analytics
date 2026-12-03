@@ -12,12 +12,21 @@
   "silhouette_score": 0.487,
   "n_anomalies": 15,
   "anomaly_pct": 5.2,
-  "arima_order": [
-    0,
+  "forecast_model": "Fourier-SARIMAX (annual harmonics, ARMA errors, log1p scale)",
+  "forecast_fourier_k": 8,
+  "forecast_error_order": [
     1,
+    0,
     1
   ],
-  "forecast_mae": 122.4,
-  "forecast_rmse": 148.2,
-  "forecast_mape_pct": 15.97
+  "forecast_mae": 102.7,
+  "forecast_rmse": 132.1,
+  "forecast_mape_pct": 12.94,
+  "forecast_pi95_coverage_pct": 93.3,
+  "forecast_cv_folds": 9,
+  "forecast_cv_mae": 165.2,
+  "forecast_cv_mape_pct": 18.6,
+  "forecast_cv_mae_seasonal_naive": 165.0,
+  "forecast_cv_mae_previous_arima": 308.2,
+  "forecast_cv_mape_previous_arima_pct": 39.9
 }

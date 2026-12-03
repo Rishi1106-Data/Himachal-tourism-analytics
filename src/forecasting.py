@@ -3,16 +3,37 @@ forecasting.py
 ===============
 Builds a complete daily tourist-demand series (filling missing calendar
 days by time interpolation, mirroring the IoT gap-filling practice used
-elsewhere in the author's portfolio), selects an ARIMA(p, d, q) model by
-minimum AIC, and evaluates its forecast on a held-out window.
+elsewhere in the author's portfolio) and forecasts it.
+
+Why not a plain ARIMA?  The daily series has a very strong *annual* cycle
+(roughly 480 tourists/day in February versus ~1,800 in June) but almost no
+weekly pattern.  A non-seasonal ARIMA cannot represent the annual cycle, so
+on the last 60 days it does no better than simply repeating the last
+observed value.  The main model here is therefore a **regression with
+ARMA errors and annual Fourier terms** (a "dynamic harmonic regression"):
+
+    log(1 + demand_t) = c + sum_k [a_k sin(2*pi*k*t/365.25)
+                                   + b_k cos(2*pi*k*t/365.25)] + ARMA(1,1) error
+
+The number of harmonics K is chosen by rolling-origin cross-validation on
+the training data only, so the final 60-day holdout stays untouched.
+
+Everything is judged against honest baselines (naive, seasonal-naive and
+the previous AIC-selected ARIMA) using **rolling-origin cross-validation**
+rather than a single holdout window, and the 95% prediction intervals are
+checked for empirical coverage.
 """
 
 from __future__ import annotations
 
+import warnings
+
 import numpy as np
 import pandas as pd
 from sklearn.metrics import mean_absolute_error, mean_squared_error
+from statsmodels.tools.sm_exceptions import ConvergenceWarning
 from statsmodels.tsa.arima.model import ARIMA
+from statsmodels.tsa.statespace.sarimax import SARIMAX
 from statsmodels.tsa.stattools import adfuller
 
 from . import config
@@ -22,7 +43,15 @@ import matplotlib.pyplot as plt
 
 set_style()
 
+# Reference date for the Fourier phase. Using a fixed calendar anchor (rather
+# than the first training day) keeps the seasonal phase identical in every
+# cross-validation fold and in the final model.
+_FOURIER_ANCHOR = pd.Timestamp("2000-01-01")
 
+
+# --------------------------------------------------------------------------
+# Series preparation
+# --------------------------------------------------------------------------
 def build_daily_series(df_clean: pd.DataFrame) -> tuple[pd.Series, int]:
     """Aggregate tourists to a daily total and reindex onto a complete
     calendar, filling missing sensor days via time interpolation.
@@ -45,52 +74,228 @@ def stationarity_test(daily: pd.Series) -> tuple[float, float]:
     return adf_stat, adf_p
 
 
+# --------------------------------------------------------------------------
+# Forecasting models
+# --------------------------------------------------------------------------
 def select_arima(series: pd.Series, p_max: int = 3, d_max: int = 1, q_max: int = 3):
-    """Grid-search ARIMA(p, d, q) by minimum AIC. Returns (best_aic, best_order, fitted_model)."""
+    """Grid-search ARIMA(p, d, q) by minimum AIC. Returns (best_aic, best_order, fitted_model).
+
+    Kept as the *previous* modelling approach so it can be compared fairly
+    against the seasonal model in the cross-validation table.
+    """
     best = None
-    for p in range(p_max + 1):
-        for d in range(d_max + 1):
-            for q in range(q_max + 1):
-                if p == 0 and q == 0:
-                    continue
-                try:
-                    m = ARIMA(series, order=(p, d, q)).fit()
-                    if best is None or m.aic < best[0]:
-                        best = (m.aic, (p, d, q), m)
-                except Exception:
-                    continue
+    with warnings.catch_warnings():
+        # Grid search tries many orders; start-parameter / convergence notices
+        # for poor candidates are expected and not actionable.
+        warnings.simplefilter("ignore")
+        for p in range(p_max + 1):
+            for d in range(d_max + 1):
+                for q in range(q_max + 1):
+                    if p == 0 and q == 0:
+                        continue
+                    try:
+                        m = ARIMA(series, order=(p, d, q)).fit()
+                        if best is None or m.aic < best[0]:
+                            best = (m.aic, (p, d, q), m)
+                    except Exception:
+                        continue
     return best
 
 
-def forecast_and_evaluate(daily: pd.Series, horizon: int = config.FORECAST_HORIZON):
-    """Hold out the last `horizon` days, fit the AIC-selected ARIMA model on
-    the remainder, forecast the horizon, and compute MAE / RMSE / MAPE
-    against the actual held-out values.
+def fourier_terms(index: pd.DatetimeIndex, k: int,
+                  period: float = config.ANNUAL_PERIOD) -> pd.DataFrame:
+    """Annual sine/cosine pairs for harmonics 1..k, as regression inputs."""
+    t = (index - _FOURIER_ANCHOR).days.values.astype(float)
+    cols = {}
+    for h in range(1, k + 1):
+        cols[f"sin{h}"] = np.sin(2 * np.pi * h * t / period)
+        cols[f"cos{h}"] = np.cos(2 * np.pi * h * t / period)
+    return pd.DataFrame(cols, index=index)
+
+
+def fit_fourier_sarimax(train: pd.Series, k: int,
+                        order: tuple = config.FORECAST_ERROR_ORDER):
+    """Fit log1p(demand) ~ constant + annual Fourier(K) with ARMA errors."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", ConvergenceWarning)
+        warnings.simplefilter("ignore", RuntimeWarning)
+        model = SARIMAX(np.log1p(train), exog=fourier_terms(train.index, k),
+                        order=order, trend="c")
+        return model.fit(disp=False, maxiter=300)
+
+
+def forecast_fourier(fit, index: pd.DatetimeIndex, k: int, alpha: float = 0.05):
+    """Forecast `index` with a fitted Fourier-SARIMAX model.
+
+    Returns (mean, conf_int) on the original (tourists/day) scale; intervals
+    are computed on the log scale and then back-transformed.
     """
-    train, test = daily.iloc[:-horizon], daily.iloc[-horizon:]
-    best_aic, best_order, arima_fit = select_arima(train)
+    res = fit.get_forecast(steps=len(index), exog=fourier_terms(index, k))
+    mean = pd.Series(np.expm1(res.predicted_mean.values), index=index, name="forecast")
+    ci = res.conf_int(alpha=alpha)
+    conf = pd.DataFrame({"lower": np.expm1(ci.iloc[:, 0].values),
+                         "upper": np.expm1(ci.iloc[:, 1].values)}, index=index)
+    return mean, conf
 
-    forecast_res = arima_fit.get_forecast(steps=horizon)
-    forecast_mean = forecast_res.predicted_mean
-    conf = forecast_res.conf_int(alpha=0.05)
 
-    y_true, y_pred = test.values, forecast_mean.values
-    mae = mean_absolute_error(y_true, y_pred)
-    rmse = np.sqrt(mean_squared_error(y_true, y_pred))
-    mape = np.mean(np.abs((y_true - y_pred) / y_true)) * 100
+def naive_forecast(train: pd.Series, index: pd.DatetimeIndex) -> np.ndarray:
+    """Repeat the last observed value over the whole horizon."""
+    return np.repeat(float(train.iloc[-1]), len(index))
 
-    metrics = pd.DataFrame({
-        "Metric": ["MAE", "RMSE", "MAPE (%)", "Test mean (context)"],
-        "Value": [round(mae, 1), round(rmse, 1), round(mape, 2), round(test.mean(), 1)],
-    })
 
+def seasonal_naive_forecast(train: pd.Series, index: pd.DatetimeIndex,
+                            lag: int = config.SEASONAL_NAIVE_LAG) -> np.ndarray:
+    """Forecast each day with the value observed `lag` days earlier
+    (364 days = same weekday, one year ago). Uses training data only."""
+    past = train.reindex(index - pd.Timedelta(days=lag))
+    if past.isna().any():
+        raise ValueError("Seasonal-naive needs at least `lag` days of history "
+                         "before every forecast date.")
+    return past.values.astype(float)
+
+
+# --------------------------------------------------------------------------
+# Metrics and cross-validation
+# --------------------------------------------------------------------------
+def _scores(y_true: np.ndarray, y_pred: np.ndarray) -> dict:
     return {
-        "train": train, "test": test, "best_order": best_order, "best_aic": best_aic,
-        "model": arima_fit, "forecast_mean": forecast_mean, "conf_int": conf,
-        "metrics": metrics,
+        "MAE": float(mean_absolute_error(y_true, y_pred)),
+        "RMSE": float(np.sqrt(mean_squared_error(y_true, y_pred))),
+        "MAPE (%)": float(np.mean(np.abs((y_true - y_pred) / y_true)) * 100),
     }
 
 
+def rolling_origins(n_obs: int, horizon: int, step: int = config.CV_STEP,
+                    min_train: int = config.CV_MIN_TRAIN) -> list[int]:
+    """Training-window sizes for expanding-window cross-validation.
+
+    The last origin leaves exactly `horizon` days to forecast; earlier ones
+    step back by `step` days while at least `min_train` days remain to train on.
+    """
+    return list(range(n_obs - horizon, min_train - 1, -step))[::-1]
+
+
+def select_fourier_k(series: pd.Series, horizon: int = config.FORECAST_HORIZON,
+                     candidates: tuple = config.FOURIER_K_CANDIDATES):
+    """Choose the number of annual harmonics K by rolling-origin CV (lowest
+    mean MAE). Returns (best_k, table_of_scores)."""
+    origins = rolling_origins(len(series), horizon)
+    rows = []
+    for k in candidates:
+        maes, mapes = [], []
+        for n in origins:
+            tr, te = series.iloc[:n], series.iloc[n:n + horizon]
+            mean, _ = forecast_fourier(fit_fourier_sarimax(tr, k), te.index, k)
+            s = _scores(te.values, mean.values)
+            maes.append(s["MAE"]); mapes.append(s["MAPE (%)"])
+        rows.append({"K": k, "CV MAE": np.mean(maes), "CV MAPE (%)": np.mean(mapes)})
+    table = pd.DataFrame(rows).set_index("K")
+    return int(table["CV MAE"].idxmin()), table
+
+
+def rolling_origin_cv(series: pd.Series, k: int,
+                      horizon: int = config.FORECAST_HORIZON,
+                      include_arima: bool = True) -> pd.DataFrame:
+    """Expanding-window cross-validation of every model, one row per
+    (fold, model) with MAE / RMSE / MAPE and, for the seasonal model,
+    the empirical coverage of its 95% prediction interval."""
+    rows = []
+    for n in rolling_origins(len(series), horizon):
+        tr, te = series.iloc[:n], series.iloc[n:n + horizon]
+        y = te.values
+
+        mean, conf = forecast_fourier(fit_fourier_sarimax(tr, k), te.index, k)
+        snaive = seasonal_naive_forecast(tr, te.index)
+        preds = {
+            "Naive (last value)": naive_forecast(tr, te.index),
+            "Seasonal naive (364 d)": snaive,
+            f"Fourier-SARIMAX (K={k})": mean.values,
+            "Blend (SARIMAX + seasonal naive)": 0.5 * mean.values + 0.5 * snaive,
+        }
+        if include_arima:
+            _, _, arima_fit = select_arima(tr)
+            preds["ARIMA (AIC grid, previous model)"] = (
+                arima_fit.get_forecast(steps=len(te)).predicted_mean.values)
+
+        for name, p in preds.items():
+            row = {"train_days": n, "fold_start": te.index[0], "model": name, **_scores(y, p)}
+            if name.startswith("Fourier"):
+                row["PI coverage (%)"] = float(
+                    np.mean((y >= conf["lower"].values) & (y <= conf["upper"].values)) * 100)
+            rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def summarise_cv(cv: pd.DataFrame) -> pd.DataFrame:
+    """Average the fold scores per model and sort by MAE."""
+    cols = ["MAE", "RMSE", "MAPE (%)"]
+    out = cv.groupby("model")[cols].mean()
+    out["Median MAPE (%)"] = cv.groupby("model")["MAPE (%)"].median()
+    out["Folds"] = cv.groupby("model").size()
+    return out.sort_values("MAE").round(1)
+
+
+def forecast_and_evaluate(daily: pd.Series, horizon: int = config.FORECAST_HORIZON,
+                          include_arima: bool = True):
+    """Full forecasting evaluation.
+
+    1. Hold out the last `horizon` days (never used for any choice below).
+    2. Choose the number of annual harmonics K by rolling-origin CV on the
+       training part only.
+    3. Fit the Fourier-SARIMAX model on the training part, forecast the
+       holdout with 95% prediction intervals, and score it.
+    4. Score the baselines on the same holdout, and run rolling-origin CV
+       over the whole series to compare all models across many windows.
+    """
+    train, test = daily.iloc[:-horizon], daily.iloc[-horizon:]
+
+    best_k, k_table = select_fourier_k(train, horizon)
+    fit = fit_fourier_sarimax(train, best_k)
+    forecast_mean, conf = forecast_fourier(fit, test.index, best_k)
+
+    y_true, y_pred = test.values, forecast_mean.values
+    sc = _scores(y_true, y_pred)
+    coverage = float(np.mean((y_true >= conf["lower"].values) &
+                             (y_true <= conf["upper"].values)) * 100)
+    metrics = pd.DataFrame({
+        "Metric": ["MAE", "RMSE", "MAPE (%)", "Test mean (context)", "95% PI coverage (%)"],
+        "Value": [round(sc["MAE"], 1), round(sc["RMSE"], 1), round(sc["MAPE (%)"], 2),
+                  round(test.mean(), 1), round(coverage, 1)],
+    })
+
+    # Same holdout, simpler models -------------------------------------------
+    snaive = seasonal_naive_forecast(train, test.index)
+    holdout = {
+        "Naive (last value)": naive_forecast(train, test.index),
+        "Seasonal naive (364 d)": snaive,
+        f"Fourier-SARIMAX (K={best_k})": y_pred,
+        "Blend (SARIMAX + seasonal naive)": 0.5 * y_pred + 0.5 * snaive,
+    }
+    if include_arima:
+        _, _, arima_fit = select_arima(train)
+        holdout["ARIMA (AIC grid, previous model)"] = (
+            arima_fit.get_forecast(steps=horizon).predicted_mean.values)
+    holdout_cmp = (pd.DataFrame({m: _scores(y_true, p) for m, p in holdout.items()})
+                   .T.sort_values("MAE").round(1))
+
+    cv = rolling_origin_cv(daily, best_k, horizon, include_arima)
+
+    return {
+        "train": train, "test": test,
+        "best_order": tuple(config.FORECAST_ERROR_ORDER), "best_aic": float(fit.aic),
+        "fourier_k": best_k, "k_selection": k_table.round(1),
+        "model": fit, "forecast_mean": forecast_mean,
+        "conf_int": conf, "metrics": metrics,
+        "baseline_forecasts": {m: p for m, p in holdout.items()
+                               if m.startswith("Seasonal") or m.startswith("Naive")},
+        "holdout_comparison": holdout_cmp,
+        "cv_results": cv, "cv_summary": summarise_cv(cv),
+    }
+
+
+# --------------------------------------------------------------------------
+# Figures
+# --------------------------------------------------------------------------
 def plot_daily_series(daily: pd.Series):
     fig = plt.figure(figsize=(13, 5))
     plt.plot(daily.index, daily.values, color="#2c3e50", lw=0.9)
@@ -104,18 +309,40 @@ def plot_daily_series(daily: pd.Series):
 def plot_forecast(result: dict):
     train, test = result["train"], result["test"]
     y_true, y_pred = test.values, result["forecast_mean"].values
-    conf = result["conf_int"]
-    best_order = result["best_order"]
+    conf, k = result["conf_int"], result["fourier_k"]
 
     fig = plt.figure(figsize=(14, 6))
     hist = train.iloc[-120:]
     plt.plot(hist.index, hist.values, color="#7f8c8d", label="Training (recent)")
     plt.plot(test.index, y_true, color="#2c3e50", lw=2, label="Actual (test)")
-    plt.plot(test.index, y_pred, color="#e74c3c", lw=2, ls="--", label="ARIMA forecast")
-    plt.fill_between(test.index, conf.iloc[:, 0], conf.iloc[:, 1],
-                      color="#e74c3c", alpha=0.15, label="95% CI")
-    plt.title(f"Actual vs ARIMA{best_order} Forecast - Daily Tourist Demand")
+    plt.plot(test.index, y_pred, color="#e74c3c", lw=2, ls="--",
+             label=f"Fourier-SARIMAX forecast (K={k})")
+    plt.plot(test.index, result["baseline_forecasts"]["Seasonal naive (364 d)"],
+             color="#2980b9", lw=1.3, ls=":", label="Seasonal naive (same day last year)")
+    plt.fill_between(test.index, conf["lower"], conf["upper"],
+                     color="#e74c3c", alpha=0.15, label="95% prediction interval")
+    plt.title(f"Actual vs Forecast - Daily Tourist Demand "
+              f"(annual harmonics K={k}, ARMA{result['best_order']} errors)")
     plt.xlabel("Date"); plt.ylabel("Total tourists / day")
     plt.legend(); plt.tight_layout()
     save_fig(fig, "forecast_vs_actual")
+    return fig
+
+
+def plot_model_comparison(cv_summary: pd.DataFrame):
+    """Bar chart of rolling-origin CV error for every model (lower is better)."""
+    s = cv_summary.sort_values("MAE", ascending=False)
+    fig, axes = plt.subplots(1, 2, figsize=(14, 5), sharey=True)
+    colours = ["#e74c3c" if m.startswith("Fourier") else "#95a5a6" for m in s.index]
+    axes[0].barh(s.index, s["MAE"], color=colours)
+    axes[0].set_title("Mean MAE (tourists/day)"); axes[0].set_xlabel("MAE")
+    axes[1].barh(s.index, s["MAPE (%)"], color=colours)
+    axes[1].set_title("Mean MAPE (%)"); axes[1].set_xlabel("MAPE (%)")
+    for ax, col in zip(axes, ["MAE", "MAPE (%)"]):
+        for y, v in enumerate(s[col]):
+            ax.text(v, y, f" {v:.1f}", va="center", fontsize=9)
+    fig.suptitle(f"Rolling-origin cross-validation ({int(s['Folds'].iloc[0])} folds x "
+                 f"{config.FORECAST_HORIZON}-day horizon)", fontweight="bold")
+    plt.tight_layout()
+    save_fig(fig, "forecast_model_comparison")
     return fig

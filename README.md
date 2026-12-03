@@ -9,7 +9,7 @@
 [![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-1.4-F7931E?logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
 [![pandas](https://img.shields.io/badge/pandas-2.x-150458?logo=pandas&logoColor=white)](https://pandas.pydata.org/)
-[![statsmodels](https://img.shields.io/badge/statsmodels-ARIMA-8A2BE2)](https://www.statsmodels.org/)
+[![statsmodels](https://img.shields.io/badge/statsmodels-SARIMAX-8A2BE2)](https://www.statsmodels.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Code style: PEP8](https://img.shields.io/badge/code%20style-PEP8-000000.svg)](https://peps.python.org/pep-0008/)
 [![Status](https://img.shields.io/badge/status-active-success.svg)]()
@@ -62,7 +62,7 @@ forecast well enough to act on?*
 The pipeline covers the full applied-analytics lifecycle: schema
 validation → data cleaning → feature engineering → exploratory analysis →
 formal hypothesis testing → unsupervised segmentation (K-Means) →
-anomaly detection (Isolation Forest) → time-series forecasting (ARIMA) →
+anomaly detection (Isolation Forest) → time-series forecasting (annual-Fourier SARIMAX, rolling CV) →
 driver analysis (Random Forest) → business and research insights.
 
 > This began as an M.Sc. Data Science & Management dissertation notebook
@@ -105,8 +105,10 @@ weather, congestion, safety-risk score, and accident flag), can we:
 - [x] Segment district-months into tourism-pressure regimes via K-Means,
       validated with silhouette / Davies–Bouldin / Calinski–Harabasz.
 - [x] Detect anomalous district-months with Isolation Forest.
-- [x] Forecast daily demand with an AIC-selected ARIMA model and report
-      MAE / RMSE / MAPE on a genuine 60-day holdout.
+- [x] Forecast daily demand with a seasonal model (annual Fourier terms +
+      ARMA errors), report MAE / RMSE / MAPE on a genuine 60-day holdout,
+      and compare it with naive, seasonal-naive and the earlier ARIMA using
+      9-fold rolling-origin cross-validation.
 - [x] Rank observed accident correlates with a Random-Forest regressor.
 - [x] Package everything as a tested, reproducible, documented repository.
 
@@ -123,8 +125,9 @@ weather, congestion, safety-risk score, and accident flag), can we:
   hotspot"*, *"Elevated-accident corridor"*).
 - **Honest evaluation.** The hypothesis-testing section reports a
   **non-significant result** (H2) rather than only significant ones, and
-  the ARIMA forecast (≈16% MAPE) is reported with its limitations stated
-  explicitly rather than oversold.
+  the forecast is benchmarked against naive baselines in rolling
+  cross-validation — where it only *ties* the seasonal-naive baseline —
+  and its prediction-interval under-coverage is reported, not hidden.
 - **Reusable package, not a monolithic notebook.** All logic lives in an
   importable `src/` package with docstrings, so the same functions power
   the notebook, the CLI pipeline (`python -m src.pipeline`), and any
@@ -174,7 +177,7 @@ Feature engineering: District × Year × Month panel (288 rows)
         ├──▶ K-Means clustering  →  cluster validation → PCA view
         ├──▶ Hotspot detection (demand / safety / cluster-based)
         ├──▶ Isolation Forest anomaly detection
-        ├──▶ Daily-series ARIMA forecasting (60-day holdout)
+        ├──▶ Daily-series seasonal forecasting (60-day holdout + rolling CV)
         └──▶ Random-Forest accident-driver ranking
         │
         ▼
@@ -191,7 +194,7 @@ flowchart TD
     C --> E["clustering.py<br/>K-Means + PCA"]
     E --> F["hotspot_detection.py<br/>demand / safety hotspots + RF drivers"]
     E --> G["anomaly_detection.py<br/>Isolation Forest"]
-    B --> H["forecasting.py<br/>daily series + ARIMA"]
+    B --> H["forecasting.py<br/>daily series + seasonal SARIMAX + CV"]
     D & E & F & G & H --> I["visualization.py<br/>shared styling + figure export"]
     I --> J["images/*.png"]
     E & F & G & H --> K["pipeline.py<br/>orchestration"]
@@ -225,7 +228,7 @@ flowchart LR
 | Visualisation | Matplotlib, Seaborn |
 | Statistics | SciPy (ANOVA, t-tests, χ², Pearson r) |
 | Machine learning | scikit-learn (KMeans, IsolationForest, RandomForestRegressor, PCA, StandardScaler) |
-| Time series | statsmodels (ARIMA, ADF test) |
+| Time series | statsmodels (SARIMAX with annual Fourier terms, ARIMA baseline, ADF test) |
 | Model persistence | joblib |
 | Notebook | Jupyter |
 | Environment | pip / conda (`requirements.txt`, `environment.yml`) |
@@ -273,10 +276,19 @@ nothing here is a mockup.
 </td>
 <td width="50%">
 
-**60-day ARIMA forecast vs actual**
+**60-day seasonal forecast vs actual**
 <img src="images/forecast_vs_actual.png" width="100%">
 
 </td>
+</tr>
+<tr>
+<td width="50%">
+
+**Forecast models — rolling cross-validation**
+<img src="images/forecast_model_comparison.png" width="100%">
+
+</td>
+<td width="50%"></td>
 </tr>
 </table>
 
@@ -299,7 +311,8 @@ Generated directly from the most recent pipeline run
 - **Average congestion is the strongest observed accident correlate** in
   the Random-Forest ranking — congestion management is a safety lever, not
   only a convenience one.
-- Short-term demand is forecastable to **~16% MAPE**, enough to inform —
+- Short-term demand is forecastable to **~13% MAPE on the final 60-day
+  holdout** (**~17–19% averaged over 9 rolling windows**), enough to inform —
   though not fully automate — rostering of transport and safety resources.
 - **15 anomalous district-months** (≈5.2% of the panel) were flagged for
   manual operational review.
@@ -312,8 +325,28 @@ Generated directly from the most recent pipeline run
 | Hypothesis testing | 3 of 4 tests significant at α = 0.05 (see table below) — reported honestly, including the non-significant one |
 | Clustering | k = 3 selected by silhouette · **silhouette = 0.487** · PC1+PC2 explain ~87% of variance |
 | Anomaly detection | 15 / 288 district-months flagged (5.2%), consistent with the 5% contamination prior |
-| Forecasting | ARIMA(0,1,1) · **MAE = 122.4** · **RMSE = 148.2** · **MAPE = 16.0%** on a 60-day holdout |
+| Forecasting | Fourier-SARIMAX (K = 8 annual harmonics, ARMA(1,1) errors) · **MAE = 102.7** · **RMSE = 132.1** · **MAPE = 12.9%** on a 60-day holdout (previous ARIMA(0,1,1): MAE 122.4, MAPE 16.0%) · 95% interval covered 93% of holdout days |
 | Driver analysis | `Avg_Congestion` ranks as the top observed correlate of district-month accident counts |
+
+**Forecast model comparison** (`data/processed/forecast_cv_summary.csv`) —
+9 expanding-window folds, each forecasting 60 days ahead (lower is better):
+
+| Model | CV MAE | CV MAPE (%) | 60-day holdout MAPE (%) |
+|---|---|---|---|
+| Blend (SARIMAX + seasonal naive) | **155.5** | **17.0** | 13.1 |
+| Seasonal naive (same weekday, 364 days ago) | 165.0 | 17.5 | 15.5 |
+| **Fourier-SARIMAX (K = 8)** | 165.2 | 18.6 | **12.9** |
+| Naive (last value) | 277.3 | 35.7 | 16.1 |
+| ARIMA, AIC grid (previous model) | 308.2 | 39.9 | 16.0 |
+
+What this says, honestly: the earlier ARIMA was no better than repeating the
+last value, and the seasonal model cuts cross-validated error by ~46%. But
+with only two years of data it merely *ties* the simple seasonal-naive
+baseline across folds; the two are best used together (the blend). Weekly
+seasonality was tested and gave no benefit — day-of-week averages are flat.
+The model's 95% prediction intervals covered ~90% of days on average across
+folds (78–80% in two summer folds), i.e. they are somewhat over-confident
+in the high season.
 
 **Hypothesis-testing detail** (α = 0.05, from `data/processed/hypothesis_test_results.csv`):
 
@@ -380,8 +413,11 @@ any of the organisations above.
   audited ground-truth infrastructure data.
 - Anomaly detection is unsupervised; there is no verified incident
   register to compute precision/recall against.
-- The ARIMA baseline is fit on a two-year window and does not fully
-  capture a long annual seasonal cycle.
+- The forecast now models the annual cycle explicitly (Fourier terms), but
+  with only ~2 yearly cycles the seasonal shape is estimated from very
+  little history: it ties the seasonal-naive baseline in cross-validation,
+  and its 95% prediction intervals under-cover in the high season
+  (≈78–80% in two summer folds). Weekly seasonality showed no signal.
 - Random-Forest feature importance reflects **association**, not a
   causal mechanism.
 - The dataset, while realistic in structure, is a stand-in for genuine
@@ -391,8 +427,9 @@ any of the organisations above.
 
 ## Future Scope
 
-- SARIMA / Prophet / LSTM forecasting with multi-year data to capture the
-  full annual seasonal cycle.
+- Multi-year data (and Prophet / LSTM comparisons) to pin down the annual
+  seasonal shape, plus conformal or bootstrap intervals to fix the
+  high-season under-coverage.
 - Fuse official accident and road-quality registers to move from
   association (Random Forest) toward causal or quasi-experimental
   analysis.
@@ -424,6 +461,9 @@ himachal-tourism-analytics/
 │   │   ├── clustered_dataset.csv
 │   │   ├── anomaly_dataset.csv     (gitignored — regenerate locally)
 │   │   ├── forecast_results.csv
+│   │   ├── forecast_cv_summary.csv
+│   │   ├── forecast_cv_folds.csv
+│   │   ├── forecast_holdout_comparison.csv
 │   │   ├── hypothesis_test_results.csv
 │   │   ├── pipeline_summary.json
 │   │   └── models/                 (gitignored — regenerate locally)
@@ -463,6 +503,7 @@ himachal-tourism-analytics/
 │   ├── anomaly_pca.png
 │   ├── daily_demand_series.png
 │   ├── forecast_vs_actual.png
+│   ├── forecast_model_comparison.png
 │   └── accident_driver_importance.png
 │
 └── docs/

@@ -85,6 +85,11 @@ def main() -> dict:
     forecasting.plot_daily_series(daily)
     result = forecasting.forecast_and_evaluate(daily)
     forecasting.plot_forecast(result)
+    forecasting.plot_model_comparison(result["cv_summary"])
+    cv_summary = result["cv_summary"]
+    seasonal_cv = cv_summary.loc[f"Fourier-SARIMAX (K={result['fourier_k']})"]
+    old_cv = cv_summary.loc["ARIMA (AIC grid, previous model)"]
+    snaive_cv = cv_summary.loc["Seasonal naive (364 d)"]
 
     # 8. Persist processed datasets --------------------------------------------------------
     features.to_csv(config.PROCESSED_DIR / "clustered_dataset.csv", index=False)
@@ -94,16 +99,19 @@ def main() -> dict:
         "date": result["test"].index,
         "actual": result["test"].values,
         "forecast": np.round(result["forecast_mean"].values, 1),
-        "lower_95": np.round(result["conf_int"].iloc[:, 0].values, 1),
-        "upper_95": np.round(result["conf_int"].iloc[:, 1].values, 1),
+        "lower_95": np.round(result["conf_int"]["lower"].values, 1),
+        "upper_95": np.round(result["conf_int"]["upper"].values, 1),
     })
     forecast_df.to_csv(config.PROCESSED_DIR / "forecast_results.csv", index=False)
+    result["cv_summary"].to_csv(config.PROCESSED_DIR / "forecast_cv_summary.csv")
+    result["cv_results"].to_csv(config.PROCESSED_DIR / "forecast_cv_folds.csv", index=False)
+    result["holdout_comparison"].to_csv(config.PROCESSED_DIR / "forecast_holdout_comparison.csv")
 
     # 9. Persist fitted models --------------------------------------------------------------
     joblib.dump(scaler, config.MODELS_DIR / "scaler.pkl")
     joblib.dump(kmeans, config.MODELS_DIR / "kmeans_model.pkl")
     joblib.dump(iso, config.MODELS_DIR / "isolation_forest.pkl")
-    joblib.dump(result["model"], config.MODELS_DIR / "arima_model.pkl")
+    joblib.dump(result["model"], config.MODELS_DIR / "forecast_model.pkl")
 
     # 10. Machine-readable summary of headline metrics, used by the README ------------------
     summary = {
@@ -120,10 +128,19 @@ def main() -> dict:
         "silhouette_score": round(float(cluster_validation.loc[0, "Score"]), 3),
         "n_anomalies": int(features["Anomaly"].sum()),
         "anomaly_pct": round(100 * float(features["Anomaly"].mean()), 1),
-        "arima_order": list(result["best_order"]),
+        "forecast_model": "Fourier-SARIMAX (annual harmonics, ARMA errors, log1p scale)",
+        "forecast_fourier_k": int(result["fourier_k"]),
+        "forecast_error_order": list(result["best_order"]),
         "forecast_mae": float(result["metrics"].loc[0, "Value"]),
         "forecast_rmse": float(result["metrics"].loc[1, "Value"]),
         "forecast_mape_pct": float(result["metrics"].loc[2, "Value"]),
+        "forecast_pi95_coverage_pct": float(result["metrics"].loc[4, "Value"]),
+        "forecast_cv_folds": int(seasonal_cv["Folds"]),
+        "forecast_cv_mae": float(seasonal_cv["MAE"]),
+        "forecast_cv_mape_pct": float(seasonal_cv["MAPE (%)"]),
+        "forecast_cv_mae_seasonal_naive": float(snaive_cv["MAE"]),
+        "forecast_cv_mae_previous_arima": float(old_cv["MAE"]),
+        "forecast_cv_mape_previous_arima_pct": float(old_cv["MAPE (%)"]),
     }
     with open(config.PROCESSED_DIR / "pipeline_summary.json", "w") as fh:
         json.dump(summary, fh, indent=2)
