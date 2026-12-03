@@ -81,8 +81,16 @@ RF_FEATURES = ["Total_Tourists", "Avg_Speed", "Avg_Congestion", "Avg_Safety_Risk
                "Tourist_Pressure_Index", "Infrastructure_Index"]
 
 ALPHA = 0.05          # significance level for hypothesis tests
-FORECAST_HORIZON = 60  # held-out test days for ARIMA evaluation
+FORECAST_HORIZON = 60  # held-out test days for forecast evaluation
 ISOLATION_CONTAMINATION = 0.05
+
+# Forecasting: annual-seasonality model and rolling-origin cross-validation
+ANNUAL_PERIOD = 365.25                  # days; period of the annual Fourier terms
+FOURIER_K_CANDIDATES = (3, 4, 5, 6, 8)  # number of annual harmonics tried (CV-selected)
+FORECAST_ERROR_ORDER = (1, 0, 1)        # ARMA(p, d, q) order of the regression errors
+SEASONAL_NAIVE_LAG = 364                # days; a whole number of weeks (same weekday)
+CV_STEP = 30                            # days between successive forecast origins
+CV_MIN_TRAIN = 420                      # smallest training window (> 1 full year)
 
 # Plot styling applied wherever `visualization.set_style()` is called
 PLOT_STYLE = {

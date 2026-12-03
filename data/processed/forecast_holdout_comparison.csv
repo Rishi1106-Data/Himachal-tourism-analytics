@@ -1,0 +1,6 @@
+,MAE,RMSE,MAPE (%)
+Blend (SARIMAX + seasonal naive),101.4,128.1,13.1
+Fourier-SARIMAX (K=8),102.7,132.1,12.9
+Seasonal naive (364 d),117.6,144.8,15.5
+Naive (last value),122.2,147.4,16.1
+"ARIMA (AIC grid, previous model)",122.4,148.2,16.0

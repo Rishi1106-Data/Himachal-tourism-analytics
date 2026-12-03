@@ -120,11 +120,26 @@ them on the existing PCA map.
   onto a complete calendar; missing sensor days are filled by **time
   interpolation**.
 - Stationarity is checked with an Augmented Dickey-Fuller test.
-- `select_arima()` grid-searches ARIMA(p, d, q) for p, q ≤ 3 and d ≤ 1,
-  selecting the order with minimum **AIC**.
-- The final 60 days are held out as an unseen test set; forecast accuracy
-  is reported as **MAE**, **RMSE**, and **MAPE**, contextualised against
-  the test-period mean.
+- The daily series has a strong **annual** cycle (≈480 tourists/day in
+  February vs ≈1,800 in June) and an essentially flat weekly profile, so a
+  non-seasonal ARIMA cannot represent it. The main model is a regression of
+  `log(1 + demand)` on **annual Fourier terms** (K sine/cosine pairs, period
+  365.25 days) with **ARMA(1,1) errors** (`fit_fourier_sarimax()`).
+  Weekly seasonal terms were tested and gave no improvement.
+- K is chosen from {3, 4, 5, 6, 8} by **rolling-origin cross-validation on
+  the training data only**, so the final holdout is never used for any
+  modelling choice.
+- The final 60 days are held out as an unseen test set; accuracy is reported
+  as **MAE**, **RMSE**, and **MAPE**, plus the empirical coverage of the 95%
+  prediction interval (intervals are built on the log scale and
+  back-transformed).
+- `rolling_origin_cv()` repeats the comparison over 9 expanding-window
+  folds (60-day horizon, a new origin every 30 days, ≥ 420 training days)
+  against four references: a **naive** forecast, a **seasonal-naive**
+  forecast (value 364 days earlier), a 50/50 **blend**, and the earlier
+  **AIC-selected ARIMA** (`select_arima()`, kept for comparison only).
+  A single holdout can be lucky or unlucky; the fold average is the fairer
+  guide.
 
 ## 11. Driver analysis
 
@@ -141,8 +156,10 @@ observed correlates — this is an **associative**, not causal, ranking.
   **not** audited, ground-truth infrastructure or capacity measurements.
 - Anomaly labels are unsupervised; there is no verified incident register
   to validate precision/recall against.
-- The ARIMA baseline is fit on a two-year window and therefore does not
-  fully capture a long annual seasonal cycle; a SARIMA or multi-year model
-  would likely improve on it (see README → Future Scope).
+- The forecast models the annual cycle with Fourier terms, but with only
+  ~2 yearly cycles the seasonal shape is estimated from little history. In
+  cross-validation it ties the seasonal-naive baseline rather than beating
+  it, and its 95% prediction intervals under-cover in the high season.
+  More years of data would help (see README → Future Scope).
 - Random-Forest feature importance describes association strength within
   this dataset, not a causal mechanism.
