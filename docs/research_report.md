@@ -42,7 +42,21 @@ usually with only annual tourist-arrival counts to go on.
 
 ### Research problem
 
-Can structured, checkpoint-style vehicle-movement data — the kind a state
+The project addresses the need to understand:
+
+- Which districts experience high tourist pressure?
+- How does tourist demand change across months and seasons?
+- Which areas experience greater accident and safety risks?
+- What factors are associated with road accidents?
+- How can tourism demand be forecast to improve planning?
+
+**Output:** A defined research problem:
+
+> *To analyse tourist vehicle movement, identify tourism-pressure hotspots,
+> understand road-safety patterns and forecast tourist demand to support better
+> tourism planning in Himachal Pradesh.*
+
+Stated as a question for this study: can structured, checkpoint-style vehicle-movement data — the kind a state
 department could collect from toll points, parking sensors and highway cameras —
 tell planners where and when pressure builds, what is associated with accidents,
 which periods are unusual, and how much demand to expect in the coming weeks?
