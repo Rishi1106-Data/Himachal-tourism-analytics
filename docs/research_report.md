@@ -173,6 +173,19 @@ congestion sensors and weather feeds. Vehicle identifiers are synthetic and do
 not match real number plates. This is stated openly because it sets the main
 limit on what the findings can claim.
 
+**Variables collected.** The project uses a structured CSV dataset containing
+vehicle-movement information. The variables include:
+
+- Vehicle ID and timestamp.
+- District, latitude and longitude.
+- Vehicle type and tourist count.
+- Road type and weather.
+- Vehicle speed and congestion index.
+- Tourist safety risk and occupancy.
+- Weekend and holiday indicators.
+- GPS signal strength and sensor status.
+- Accident flag.
+
 **Quality checks before analysis** (`src/data_preprocessing.py`):
 
 1. Schema and range validation for every column.
