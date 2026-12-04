@@ -2,13 +2,13 @@
 
 ## Tourist Vehicle Movement, Infrastructure Pressure and Road Safety in Himachal Pradesh
 
-**Author:** Rishiraj Karn — M.Sc. Data Science & Management, IIT Ropar & IIM Amritsar
-**Faculty guide:** _to be added_
+**Author:** Rishiraj Karn — M.Sc. Data Science & Management, IIT Ropar & IIM Amritsar\
+**Faculty guide:** [Prof. Abhilasha Nanda](https://www.linkedin.com/in/abhilasha-nanda-191a7a32/)\
 **Status:** Working report (methodology prototype on a structured stand-in dataset)
 
 > The research idea, problem framing and study design are the author's own.
-> The study was proposed to, and approved by, a faculty member at IIT Ropar,
-> and is intended to lead to a research paper once it is run on official data
+> The study was proposed to, and approved by, Prof. Abhilasha Nanda at IIT
+> Ropar, who guides it, and is intended to lead to a research paper once it is run on official data
 > (see [Path to a publishable paper](#path-to-a-publishable-paper)).
 
 This report follows the seven stages of the business research process:
