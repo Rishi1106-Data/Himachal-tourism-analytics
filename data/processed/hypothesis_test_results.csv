@@ -1,5 +1,5 @@
-Test,Statistic,p_value,Significant (alpha=0.05)
-H1  ANOVA  speed ~ road_type,F=5318.7,0.0,True
-H2  Welch t  risk ~ weekend vs weekday,t=-1.24,0.21451116559567945,False
-H3  chi2  accident ~ weather,"chi2=95.5, dof=4",8.817517033521304e-20,True
-H4  Pearson  congestion ~ safety_risk,r=0.410,0.0,True
+Test,Statistic,p_value,Significant (alpha=0.05),Effect size,Effect value,Magnitude,p (Holm),p (cluster-robust),"p (cluster-robust, Holm)",Supported after corrections,Note
+H1  ANOVA  speed ~ road_type,F=5318.7,0.0,True,eta-squared,0.0961,medium,0.0,7.419585997641535e-44,2.967834399056614e-43,True,
+H2  Welch t  risk ~ weekend vs weekday,t=-1.24,0.21451116559572211,False,Cohen's d,-0.0087,negligible,0.21451116559572211,0.2701582935621159,0.2701582935621159,False,
+H3  chi2  accident ~ weather,"chi2=95.5, dof=4",8.817517033521304e-20,True,Cramer's V,0.0309,negligible,1.7635034067042608e-19,4.7853113171792805e-15,9.570622634358561e-15,True,"Min expected count 0.8 < 5 (Snow: 126 trips). Merging Snow into Fog: chi2=95.3, dof=3, p=1.6e-20, min expected 38.2."
+H4  Pearson  congestion ~ safety_risk,r=0.410,0.0,True,Pearson r,0.4103,medium,0.0,9.375965604466584e-19,2.812789681339975e-18,True,

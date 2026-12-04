@@ -107,7 +107,8 @@ weather, congestion, safety-risk score, and accident flag), can we:
 - [x] Validate and clean a 100k-row, 21-column movement dataset end-to-end.
 - [x] Engineer a district-month analytical panel with transparent,
       formula-defined composite indices.
-- [x] Run four pre-registered hypothesis tests at α = 0.05.
+- [x] Run four hypothesis tests at α = 0.05, with effect sizes, district-month
+      clustered p-values and a Holm correction for multiple testing.
 - [x] Segment district-months into tourism-pressure regimes via K-Means,
       validated with silhouette / Davies–Bouldin / Calinski–Harabasz.
 - [x] Detect anomalous district-months with Isolation Forest.
@@ -383,18 +384,27 @@ The model's 95% prediction intervals covered ~90% of days on average across
 folds (78–80% in two summer folds), i.e. they are somewhat over-confident
 in the high season.
 
-**Hypothesis-testing detail** (α = 0.05, from `data/processed/hypothesis_test_results.csv`):
+**Hypothesis-testing detail** (α = 0.05, from `data/processed/hypothesis_test_results.csv`).
+With 100,000 trips almost any difference is "significant", so each test also
+reports an **effect size**, a **cluster-robust p-value** (standard errors
+clustered by district-month, because trips in the same district-month are not
+independent) and a **Holm correction** across the four tests. A hypothesis
+counts as supported only if it survives both corrections.
 
-| Test | Statistic | p-value | Significant? |
-|---|---|---|---|
-| H1 — ANOVA: speed ~ road type | F = 5318.7 | < 0.001 | ✅ Yes |
-| H2 — Welch t: safety risk, weekend vs weekday | t = −1.24 | 0.215 | ❌ No |
-| H3 — χ²: accident ~ weather | χ² = 95.5, dof = 4 | < 0.001 | ✅ Yes |
-| H4 — Pearson r: congestion ~ safety risk | r = 0.410 | < 0.001 | ✅ Yes |
+| Test | Statistic | Effect size | p (cluster-robust, Holm) | Supported? |
+|---|---|---|---|---|
+| H1 — ANOVA: speed ~ road type | F = 5318.7 | η² = 0.096 (medium) | < 0.001 | ✅ Yes |
+| H2 — Welch t: safety risk, weekend vs weekday | t = −1.24 | d = −0.009 (negligible) | 0.270 | ❌ No |
+| H3 — χ²: accident ~ weather | χ² = 95.5, dof = 4 | V = 0.031 (negligible) | < 0.001 | ✅ Yes, small in absolute terms |
+| H4 — Pearson r: congestion ~ safety risk | r = 0.410 | r = 0.41 (medium) | < 0.001 | ✅ Yes |
 
-H2 not reaching significance is reported as-is — weekend/weekday timing
-alone does not explain safety-risk differences in this dataset; congestion
-and weather-linked factors (H3, H4) are the stronger signals.
+H2 is not significant and its effect is essentially zero: weekend/weekday
+timing does not explain safety-risk differences in this dataset. H3 survives
+every correction, but Cramér's V is tiny because accidents are rare (≈ 0.6% of
+trips). In relative terms the effect is not small: accidents per 1,000 trips
+are 11.0 in fog and 9.8 in rain versus 4.6 in clear weather (≈ 2.1–2.4×). Snow
+has only 126 trips, which breaks the chi-square rule of an expected count ≥ 5;
+merging Snow into Fog gives the same result (χ² = 95.3, p < 0.001).
 
 ### Accident drivers, stress-tested
 

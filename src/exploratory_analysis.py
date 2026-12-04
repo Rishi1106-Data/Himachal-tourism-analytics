@@ -143,6 +143,51 @@ def top_correlations(corr: pd.DataFrame, n: int = 8) -> list[tuple[str, str, flo
 # --------------------------------------------------------------------------
 # Hypothesis testing (alpha = 0.05)
 # --------------------------------------------------------------------------
+def _magnitude(value: float, cuts: tuple[float, float, float]) -> str:
+    """Label an effect size with Cohen's conventional small/medium/large cut-offs."""
+    v = abs(value)
+    if v < cuts[0]:
+        return "negligible"
+    if v < cuts[1]:
+        return "small"
+    if v < cuts[2]:
+        return "medium"
+    return "large"
+
+
+def _holm(pvals) -> np.ndarray:
+    """Holm-Bonferroni adjusted p-values (controls the family-wise error rate)."""
+    p = np.asarray(pvals, dtype=float)
+    m = len(p)
+    order = np.argsort(p)
+    adj = np.empty(m)
+    running = 0.0
+    for rank, i in enumerate(order):
+        running = max(running, (m - rank) * p[i])
+        adj[i] = min(running, 1.0)
+    return adj
+
+
+def _cluster_robust_p(df: pd.DataFrame, formula: str, terms: list[str],
+                      logit: bool = False) -> float:
+    """Joint Wald-test p-value for `terms`, with standard errors clustered by
+    district-month. Trips in the same district and month share weather,
+    traffic and calendar conditions, so they are not independent; clustering
+    stops the 100k trips from overstating the evidence."""
+    import statsmodels.formula.api as smf
+
+    groups = pd.factorize(df["district"].astype(str) + "_" + df["year"].astype(str)
+                          + "_" + df["month"].astype(str))[0]
+    model = smf.logit(formula, df) if logit else smf.ols(formula, df)
+    kw = {"disp": 0} if logit else {}
+    fit = model.fit(cov_type="cluster", cov_kwds={"groups": groups}, **kw)
+    names = [n for n in fit.params.index if any(n.startswith(t) for t in terms)]
+    R = np.zeros((len(names), len(fit.params)))
+    for row, n in enumerate(names):
+        R[row, list(fit.params.index).index(n)] = 1.0
+    return float(fit.wald_test(R, scalar=True).pvalue)
+
+
 def run_hypothesis_tests(df_clean: pd.DataFrame) -> pd.DataFrame:
     """Four planning-relevant hypothesis tests at trip level (alpha = 0.05):
 
@@ -150,26 +195,80 @@ def run_hypothesis_tests(df_clean: pd.DataFrame) -> pd.DataFrame:
     * H2 (Welch t)    - tourist safety-risk differs weekend vs weekday
     * H3 (Chi-square) - accident occurrence is associated with weather
     * H4 (Pearson r)  - congestion correlates with tourist safety-risk
+
+    Besides the classical statistic and p-value, each test reports:
+
+    * an **effect size** (eta-squared, Cohen's d, Cramer's V, r) with a
+      small/medium/large label - with 100k trips almost any difference is
+      "significant", so the size of the effect is what matters;
+    * a **cluster-robust p-value** from the equivalent regression with
+      standard errors clustered by district-month, because trips in the same
+      district-month are not independent;
+    * **Holm-adjusted** p-values across the four tests, for both versions.
+
+    A hypothesis is counted as supported only if it survives the Holm
+    correction on the cluster-robust p-value.
     """
-    results = []
+    df = df_clean.copy()
+    rows = []
 
-    groups = [g["speed_kmph"].values for _, g in df_clean.groupby("road_type")]
+    # H1 - speed by road type --------------------------------------------------
+    groups = [g["speed_kmph"].values for _, g in df.groupby("road_type")]
     F, p = stats.f_oneway(*groups)
-    results.append(["H1  ANOVA  speed ~ road_type", f"F={F:.1f}", p])
+    grand = df["speed_kmph"].mean()
+    ss_between = sum(len(g) * (g.mean() - grand) ** 2 for g in groups)
+    ss_total = ((df["speed_kmph"] - grand) ** 2).sum()
+    eta2 = ss_between / ss_total
+    p_cl = _cluster_robust_p(df, "speed_kmph ~ C(road_type)", ["C(road_type)"])
+    rows.append(["H1  ANOVA  speed ~ road_type", f"F={F:.1f}", p,
+                 "eta-squared", eta2, _magnitude(eta2, (0.01, 0.06, 0.14)), p_cl, ""])
 
-    wk = df_clean.loc[df_clean["weekend_flag"] == 1, "tourist_safety_risk"]
-    wd = df_clean.loc[df_clean["weekend_flag"] == 0, "tourist_safety_risk"]
+    # H2 - safety risk weekend vs weekday -------------------------------------
+    wk = df.loc[df["weekend_flag"] == 1, "tourist_safety_risk"]
+    wd = df.loc[df["weekend_flag"] == 0, "tourist_safety_risk"]
     t, p = stats.ttest_ind(wk, wd, equal_var=False)
-    results.append(["H2  Welch t  risk ~ weekend vs weekday", f"t={t:.2f}", p])
+    pooled = np.sqrt(((len(wk) - 1) * wk.var() + (len(wd) - 1) * wd.var())
+                     / (len(wk) + len(wd) - 2))
+    d = (wk.mean() - wd.mean()) / pooled
+    p_cl = _cluster_robust_p(df, "tourist_safety_risk ~ weekend_flag", ["weekend_flag"])
+    rows.append(["H2  Welch t  risk ~ weekend vs weekday", f"t={t:.2f}", p,
+                 "Cohen's d", d, _magnitude(d, (0.2, 0.5, 0.8)), p_cl, ""])
 
-    chi, p, dof, _ = stats.chi2_contingency(
-        pd.crosstab(df_clean["weather"], df_clean["accident_flag"])
-    )
-    results.append(["H3  chi2  accident ~ weather", f"chi2={chi:.1f}, dof={dof}", p])
+    # H3 - accidents by weather -----------------------------------------------
+    table = pd.crosstab(df["weather"], df["accident_flag"])
+    chi, p, dof, expected = stats.chi2_contingency(table)
+    n = table.to_numpy().sum()
+    v = np.sqrt(chi / (n * (min(table.shape) - 1)))
+    p_cl = _cluster_robust_p(df, "accident_flag ~ C(weather)", ["C(weather)"], logit=True)
+    note = ""
+    if expected.min() < 5:
+        # Chi-square needs expected counts >= 5; merge the smallest weather
+        # category into the next smallest and re-test as a sensitivity check.
+        sizes = table.sum(axis=1).sort_values()
+        small, into = sizes.index[0], sizes.index[1]
+        merged = pd.crosstab(df["weather"].replace({small: into}), df["accident_flag"])
+        chi_m, p_m, dof_m, exp_m = stats.chi2_contingency(merged)
+        note = (f"Min expected count {expected.min():.1f} < 5 ({small}: {int(sizes.iloc[0])} trips). "
+                f"Merging {small} into {into}: chi2={chi_m:.1f}, dof={dof_m}, p={p_m:.1e}, "
+                f"min expected {exp_m.min():.1f}.")
+    rows.append(["H3  chi2  accident ~ weather", f"chi2={chi:.1f}, dof={dof}", p,
+                 "Cramer's V", v, _magnitude(v, (0.1, 0.3, 0.5)), p_cl, note])
 
-    r, p = stats.pearsonr(df_clean["congestion_index"], df_clean["tourist_safety_risk"])
-    results.append(["H4  Pearson  congestion ~ safety_risk", f"r={r:.3f}", p])
+    # H4 - congestion vs safety risk ------------------------------------------
+    r, p = stats.pearsonr(df["congestion_index"], df["tourist_safety_risk"])
+    p_cl = _cluster_robust_p(df, "tourist_safety_risk ~ congestion_index", ["congestion_index"])
+    rows.append(["H4  Pearson  congestion ~ safety_risk", f"r={r:.3f}", p,
+                 "Pearson r", r, _magnitude(r, (0.1, 0.3, 0.5)), p_cl, ""])
 
-    out = pd.DataFrame(results, columns=["Test", "Statistic", "p_value"])
+    out = pd.DataFrame(rows, columns=["Test", "Statistic", "p_value", "Effect size",
+                                      "Effect value", "Magnitude",
+                                      "p (cluster-robust)", "Note"])
     out["Significant (alpha=0.05)"] = out["p_value"] < config.ALPHA
-    return out
+    out["p (Holm)"] = _holm(out["p_value"])
+    out["p (cluster-robust, Holm)"] = _holm(out["p (cluster-robust)"])
+    out["Supported after corrections"] = out["p (cluster-robust, Holm)"] < config.ALPHA
+    out["Effect value"] = out["Effect value"].round(4)
+    return out[["Test", "Statistic", "p_value", "Significant (alpha=0.05)",
+                "Effect size", "Effect value", "Magnitude", "p (Holm)",
+                "p (cluster-robust)", "p (cluster-robust, Holm)",
+                "Supported after corrections", "Note"]]

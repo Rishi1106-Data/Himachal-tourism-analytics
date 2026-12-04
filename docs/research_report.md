@@ -217,12 +217,32 @@ fixed-weight composite indices:
 
 ### Hypothesis tests
 
-| | Result | Decision |
-|---|---|---|
-| H1 speed ~ road type | F = 5318.7, p < 0.001 | Supported |
-| H2 safety risk ~ weekend | t = −1.24, p = 0.21 | **Not supported** — weekends are not riskier |
-| H3 accidents ~ weather | χ² = 95.5 (df 4), p < 0.001 | Supported |
-| H4 congestion ~ safety risk | r = 0.41, p < 0.001 | Supported (moderate) |
+With 100,000 trips, almost any difference reaches p < 0.05, so p-values alone
+say little. Each test therefore also reports:
+
+- an **effect size** (η², Cohen's d, Cramér's V, r) with a small / medium /
+  large label;
+- a **cluster-robust p-value**: trips in the same district and month share
+  traffic, weather and calendar conditions, so they are not independent;
+  standard errors are clustered by district-month;
+- a **Holm correction** across the four tests, to control the chance of a
+  false positive when several tests are run together.
+
+A hypothesis is counted as supported only if it survives both corrections.
+
+| | Result | Effect size | p (cluster-robust, Holm) | Decision |
+|---|---|---|---|---|
+| H1 speed ~ road type | F = 5318.7 | η² = 0.096 (medium) | < 0.001 | Supported |
+| H2 safety risk ~ weekend | t = −1.24 | d = −0.009 (negligible) | 0.27 | **Not supported** — weekends are not riskier |
+| H3 accidents ~ weather | χ² = 95.5 (df 4) | V = 0.031 (negligible) | < 0.001 | Supported; see note |
+| H4 congestion ~ safety risk | r = 0.41 | r = 0.41 (medium) | < 0.001 | Supported (moderate) |
+
+**Note on H3.** Cramér's V is tiny because accidents are rare (about 0.6% of
+trips), not because weather does not matter. Accidents per 1,000 trips are
+11.0 in fog and 9.8 in rain, against 4.6 in clear weather — roughly 2.1–2.4
+times higher. Snow has only 126 trips, which breaks the chi-square rule that
+every expected count should be at least 5; merging Snow into Fog gives the
+same conclusion (χ² = 95.3, p < 0.001).
 
 ### RQ1 — Where and when pressure concentrates
 
@@ -311,6 +331,11 @@ rounds as checks exposed weak points:
    confidence tiers.
 4. **Indices.** Weight sensitivity and a PCA cross-check were added after the
    fixed weights were questioned.
+5. **Hypothesis tests.** The first version reported only p-values on 100,000
+   trips treated as independent. Effect sizes, district-month clustered
+   p-values, a Holm correction and a chi-square sensitivity check were added.
+   All four decisions stayed the same, but H3 is now described by its relative
+   size rather than its p-value.
 
 ---
 

@@ -94,6 +94,23 @@ Formal tests are reported honestly, including any test that fails to
 reject the null — see `data/processed/hypothesis_test_results.csv` for the
 values from the most recent pipeline run.
 
+Because the tests run on ~100k trips, three checks are added so that
+"significant" is not mistaken for "important" or "certain":
+
+- **Effect sizes** — η² (H1), Cohen's d (H2), Cramér's V (H3) and r (H4),
+  labelled with Cohen's conventional small / medium / large cut-offs.
+- **Cluster-robust p-values** — each test is re-run as the equivalent
+  regression (OLS for H1, H2 and H4; logistic regression for H3) with standard
+  errors clustered by district-month (288 clusters), because trips in the same
+  district-month share conditions and are not independent.
+- **Holm correction** across the four tests, applied to both the classical and
+  the cluster-robust p-values. A hypothesis is reported as supported only if
+  the Holm-adjusted cluster-robust p-value is below 0.05.
+
+If any expected count in the H3 contingency table is below 5, the smallest
+weather category is merged into the next smallest and the test is repeated as a
+sensitivity check (currently Snow → Fog; the conclusion does not change).
+
 ## 7. Unsupervised segmentation (K-Means)
 
 - Features are standardised (`StandardScaler`) over
