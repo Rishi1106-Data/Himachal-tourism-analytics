@@ -537,6 +537,53 @@ nominal 20% weight carries only ≈2% of the Infrastructure Index's real
 influence (GPS strength ≈56%). Robustness to weights is not validation: the
 indices are still unchecked against official records.
 
+### Does the method find what it should? (simulation check)
+
+The dataset cannot tell us about real Himachal traffic, but it *can* test the
+method. `src/simulation_check.py` builds data shaped exactly like the real panel
+(same districts, months, trips and covariates), **plants a congestion effect of
+known size**, and re-runs the same fixed-effects model 500 times per scenario
+(`python -m src.simulation_check`, ~5 minutes; results in
+`data/processed/simulation_*.csv`).
+
+<img src="images/simulation_power.png" width="100%">
+
+| Planted within-district effect (IRR per SD) | 1.0 (none) | 1.1 | 1.2 | 1.3 | 1.5 |
+|---|---|---|---|---|---|
+| Mean estimate | 1.005 | 1.110 | 1.201 | 1.300 | 1.497 |
+| Detected, p < 0.05 — clustered SE | 11.8% | 25.4% | 58.2% | 83.8% | 99.2% |
+| Detected, p < 0.05 — clustered SE + t(11) | 8.0% | 20.2% | 49.8% | 77.2% | 98.6% |
+| 95% CI contains the truth — clustered SE + t(11) | 92.0% | 92.4% | 94.6% | 95.0% | 92.6% |
+
+What it shows:
+
+- **The estimates are unbiased** (within 1% of the planted value in every scenario).
+- **With 12 districts, the clustered p-values are too optimistic.** With no real
+  effect they report one 11.8% of the time instead of 5%, and the 95% intervals
+  cover the truth only 88–92% of the time. Using a t distribution with 11
+  degrees of freedom brings this to 8% and 92–95%; a wild cluster bootstrap
+  would be the stronger fix for a paper. On the real data the corrected result
+  is IRR 0.84, 95% CI 0.67–1.06, p = 0.13 — the conclusion does not change.
+- **The model separates "between" from "within".** When congestion is linked
+  to accidents *only* across districts and seasons, the pooled model reports
+  an effect every time (mean IRR 2.58), while the fixed-effects model correctly
+  finds none (mean 0.997). This is the pattern seen in the real data, so the
+  real result is what the method should produce if the link is between places
+  and seasons only.
+- **Two years can only detect large effects.** An effect of 1.2 per SD is
+  found about half the time; 1.3 about 77%. With the corrected p-values, 80%
+  power for 1.2 needs roughly 4–6 years (75% at 4 years, 91% at 6). Small
+  effects (1.1) stay hard to detect even with 6 years (43%). The real interval
+  (upper limit 1.06) already rules out effects of 1.1 or more, though.
+- **Seasonal adjustment finds inserted anomalies better.** Ten unusual
+  district-months were inserted at random 50 times:
+
+| Size of inserted anomaly | Found by raw detector | Found by seasonally adjusted detector |
+|---|---|---|
+| 2 residual SDs | 23% | 28% |
+| 3 residual SDs | 39% | 61% |
+| 4 residual SDs | 55% | 83% |
+
 ## Business Value by Stakeholder
 
 The analysis surfaces *decision-relevant signals*, not operational
@@ -608,8 +655,9 @@ any of the organisations above.
 - Accident-driver results reflect **association**, not a causal mechanism.
   Fixed effects remove district-level and calendar-month confounding, but not
   anything that varies within a district-month, and with only 12 districts the
-  district-clustered standard errors are approximate (an HC1 p-value is given
-  alongside). Many predictors are strongly collinear (|r| up to 0.97), so
+  district-clustered standard errors are too optimistic (the simulation check
+  measures 11.8% false positives at a nominal 5%); with a t(11) correction the
+  real result is IRR 0.84, 95% CI 0.67–1.06, p = 0.13. Many predictors are strongly collinear (|r| up to 0.97), so
   single-feature importances are unstable — hence the block analysis.
 - The dataset, while realistic in structure, is a stand-in for genuine
   government/IoT telemetry (see `data/data_dictionary.md`); conclusions
@@ -661,6 +709,7 @@ himachal-tourism-analytics/
 │   │   ├── accident_*.csv           (permutation, SHAP, fixed-effects, rank comparison)
 │   │   ├── anomaly_*.csv            (stability, detector overlap, confidence tiers)
 │   │   ├── index_*.csv              (effective weights, sensitivity, PCA, rank ranges)
+│   │   ├── simulation_*.csv         (planted-effect recovery, power, anomaly recall)
 │   │   ├── hypothesis_test_results.csv
 │   │   ├── pipeline_summary.json
 │   │   └── models/                 (gitignored — regenerate locally)
@@ -680,6 +729,7 @@ himachal-tourism-analytics/
 │   ├── driver_analysis.py
 │   ├── anomaly_detection.py
 │   ├── index_sensitivity.py
+│   ├── simulation_check.py         # planted-effect simulation study (run separately)
 │   ├── forecasting.py
 │   ├── visualization.py
 │   └── pipeline.py                 # end-to-end orchestration
@@ -707,6 +757,7 @@ himachal-tourism-analytics/
 │   ├── accident_congestion_adjustment.png
 │   ├── anomaly_stability.png
 │   ├── index_weight_sensitivity.png
+│   ├── simulation_power.png
 │   └── accident_driver_importance.png
 │
 └── docs/
@@ -741,6 +792,13 @@ conda activate himachal-tourism-analytics
 
 ```bash
 python -m src.pipeline
+```
+
+**Run the simulation check** (separate, ~5 minutes; needs the pipeline's
+`clustered_dataset.csv`):
+
+```bash
+python -m src.simulation_check
 ```
 
 **Explore interactively** via the notebook:

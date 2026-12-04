@@ -12,7 +12,7 @@ design) and the decisions in Stage 7 are written up in
 |---|---|
 | 1–3. Problem, information areas, research design | see [`research_report.md`](research_report.md) |
 | 4–5. Sampling design & data collection | 1–4 |
-| 6. Data analysis & interpretation | 5–12 |
+| 6. Data analysis & interpretation | 5–13 |
 | 7. Reporting & presentation | Known limitations; decisions in `research_report.md` |
 
 > **Stages 4–5 — Sampling design & data collection**
@@ -271,6 +271,38 @@ does not validate the indices against official records.
 
 > **Stage 7 — Reporting & presentation**
 
+## 13. Simulation check (planted effects)
+
+`src/simulation_check.py` (run separately: `python -m src.simulation_check`)
+tests the method rather than the data.
+
+- **Calibration.** The M3 fixed-effects Poisson model is fitted on the real
+  panel. Its linear predictor without the congestion term (district effects,
+  month effects, other covariates, trips as exposure) is kept, and the
+  negative-binomial over-dispersion is estimated by moments (≈ 0 here, so
+  the simulated counts are effectively Poisson).
+- **Recovery.** Congestion IRRs of 1.0, 1.1, 1.2, 1.3 and 1.5 per SD are
+  planted; for each, 500 count vectors are drawn and the same model is
+  refitted. Reported: mean estimate (bias), 95% CI coverage, and the share
+  with p < 0.05 under district-clustered SEs, the same with a t(G − 1)
+  reference (G = 12 districts), and HC1.
+- **Between versus within.** Accidents are generated from district-mean and
+  month-mean congestion only (no within effect); the pooled and fixed-effects
+  models are compared.
+- **Sample size.** Panels of 4 and 6 years are built by re-using, for each
+  district and calendar month, the covariates of a randomly chosen real year,
+  and the recovery study is repeated.
+- **Anomaly recall.** Ten random district-months are shifted by 2, 3 or 4
+  residual SDs (tourists and accidents on the log scale, congestion) in a
+  random direction, 50 times per size; recall of the raw and seasonally
+  adjusted Isolation Forests is recorded. Composite indices are not
+  recomputed for the shifted cells, a simplification.
+
+Key results: estimates are unbiased; uncorrected clustered p-values give 11.8%
+false positives with 12 districts (8.0% with t(11), 7.6% with HC1); 80% power
+for an IRR of 1.2 needs about 4–6 years; the seasonally adjusted detector
+recalls inserted anomalies better (83% vs 55% at 4 SD).
+
 ## Known limitations
 
 - The composite indices (`Infrastructure_Index`, `Tourist_Pressure_Index`)
@@ -292,4 +324,6 @@ does not validate the indices against official records.
 - Accident-driver results (section 11) describe association within this
   dataset, not a causal mechanism: fixed effects remove district and
   calendar-month confounding but not within-district-month confounders, and
-  12 clusters make clustered standard errors approximate.
+  12 clusters make clustered standard errors too small — the simulation check
+  (section 13) measures 11.8% false positives at a nominal 5%; report a t(11)
+  correction or a wild cluster bootstrap.

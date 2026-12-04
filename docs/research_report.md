@@ -342,6 +342,42 @@ windows (31% and 35% error), where two years of history are too little to pin
 down the peak, and its 95% intervals cover only 63% and 76% of days there. The
 blend of the two is the safest choice for planning.
 
+### Does the method find what it should? (simulation check)
+
+Because the data is a stand-in, its findings cannot be checked against reality,
+but the **method** can be. Data shaped exactly like the real panel was simulated
+with a congestion effect of **known size** planted in it, and the same
+fixed-effects model was re-run 500 times per scenario.
+
+| Planted within-district effect (IRR per SD) | 1.0 (none) | 1.1 | 1.2 | 1.3 | 1.5 |
+|---|---|---|---|---|---|
+| Mean estimate | 1.005 | 1.110 | 1.201 | 1.300 | 1.497 |
+| Detected (p < 0.05, clustered SE + t(11)) | 8.0% | 20.2% | 49.8% | 77.2% | 98.6% |
+| 95% interval contains the truth | 92.0% | 92.4% | 94.6% | 95.0% | 92.6% |
+
+1. **Unbiased.** The model recovers the planted effect to within 1% every time.
+2. **Few clusters make p-values too optimistic.** With only 12 districts, the
+   usual clustered p-values find a non-existent effect 11.8% of the time
+   (should be 5%). A t-distribution correction with 11 degrees of freedom
+   reduces this to 8%; a wild cluster bootstrap is the stronger fix for a
+   paper. With the correction, the real result is IRR 0.84 (95% CI 0.67–1.06,
+   p = 0.13) — the same conclusion.
+3. **Between versus within.** When congestion is linked to accidents only
+   across districts and seasons, the pooled model reports an effect in every
+   simulation (mean IRR 2.58), and the fixed-effects model correctly reports
+   none (0.997). This supports the reading of the real RQ2 result.
+4. **Power and sample size.** Two years can detect only large effects (1.3 per
+   SD found 77% of the time). Reaching 80% power for an effect of 1.2 needs
+   about 4–6 years of data (75% at 4 years, 91% at 6). This sets the minimum
+   size of the real dataset to request.
+5. **Anomalies.** When ten unusual months were inserted at random, the
+   seasonally adjusted detector found 61% of 3-SD anomalies and 83% of 4-SD
+   anomalies, against 39% and 55% for the raw detector.
+
+**Interpretation.** The method behaves as it should, but two years of data from
+12 districts is too little to detect small within-district effects, and the
+p-values need a small-sample correction.
+
 ### What was revised during the study, and why
 
 The stages above read as a straight line, but the analysis was improved in
@@ -373,6 +409,9 @@ rounds as checks exposed weak points:
    error barely changed (12.9% → 13.4%), but the simple baselines lost their
    unfair advantage, and the SARIMAX now falls slightly behind the seasonal-
    naive baseline in cross-validation instead of tying it.
+8. **Simulation check.** A planted-effect simulation was added to test the
+   method itself. It showed that clustered p-values with 12 districts are too
+   optimistic, so a small-sample correction is now reported.
 
 ---
 
@@ -404,10 +443,10 @@ rounds as checks exposed weak points:
 
 | | Assessment |
 |---|---|
-| Internal validity | Limited for RQ2: association only; fixed effects remove district and month confounding, not within-cell confounding. |
+| Internal validity | Limited for RQ2: association only; fixed effects remove district and month confounding, not within-cell confounding. The simulation check confirms the model separates between- from within-district links and is unbiased. |
 | External validity | Low until re-run on official data; the dataset is a structured stand-in. |
 | Construct validity | Indices are transparent and robust to weights, but not yet checked against audited infrastructure records. |
-| Reliability | High: fixed random seeds, a single pipeline command, and stability checks across 30 seeds for the anomaly flags. |
+| Reliability | High: fixed random seeds, a single pipeline command, and stability checks across 30 seeds for the anomaly flags. Statistical conclusion validity is weaker: with 12 districts, uncorrected clustered p-values are too optimistic (11.8% false positives in simulation). |
 
 ### Limitations
 
@@ -416,7 +455,8 @@ rounds as checks exposed weak points:
    district-month has only one comparison year), and days 28–31 of each month
    have no records.
 3. No incident register is available to validate anomaly flags.
-4. With 12 districts, clustered standard errors are approximate.
+4. With 12 districts, clustered standard errors are too small; the simulation
+   check measures this and a t(11) correction is reported.
 
 ---
 
@@ -425,21 +465,25 @@ rounds as checks exposed weak points:
 The current study is a working method. To turn it into a paper, the following
 are needed:
 
-1. **Real data.** Official tourist-arrival statistics from the state tourism
-   department, road-accident records from the state police or transport
-   department, and, if possible, toll or parking-sensor counts.
+1. **Real data, covering at least 4–6 years.** Sources: official
+   tourist-arrival statistics from the state tourism department, road-accident
+   records from the state police or transport department, and, if possible,
+   toll or parking-sensor counts. The simulation check shows that two years
+   from 12 districts can detect only large effects; more years also improve
+   the seasonal adjustment and the forecast's summer peak.
 2. **Literature review.** Place the study against existing work on tourism
    demand forecasting, road safety in mountain regions and composite-index
    construction. This report does not yet include one.
 3. **Pre-stated analysis plan.** Fix the research questions, hypotheses and
    models (as in Stages 1–3) before running them on the real data.
-4. **Validation.** Check the anomaly flags against a dated incident list, and
+4. **Inference with few clusters.** Report wild cluster bootstrap p-values
+   for the fixed-effects model, since the simulation check shows ordinary
+   clustered p-values are too optimistic with 12 districts.
+5. **Validation.** Check the anomaly flags against a dated incident list, and
    the indices against official infrastructure records.
-5. **Causal follow-up.** Look for a natural experiment — a road closure, a new
+6. **Causal follow-up.** Look for a natural experiment — a road closure, a new
    bypass or a policy change — to support a difference-in-differences design for
    RQ2.
-6. **More years of data**, so that the seasonal adjustment and the forecast's
-   summer peak are estimated from more than two cycles.
 
 ---
 
