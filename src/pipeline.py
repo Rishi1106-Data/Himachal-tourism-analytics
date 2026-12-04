@@ -111,6 +111,10 @@ def main() -> dict:
         features, stability["freqs"][config.ISOLATION_CONTAMINATION])
     anomaly_detection.plot_anomaly_stability(features)
     tiers = features["Anomaly_Confidence"].value_counts()
+    # Seasonally adjusted view: unusual for that district at that time of year
+    features = pd.concat([features, anomaly_detection.seasonally_adjusted_anomalies(features)], axis=1)
+    sa_compare = anomaly_detection.compare_raw_and_adjusted(features)
+    sa_tiers = features["SA_Confidence"].value_counts()
 
     # 7. Forecasting ---------------------------------------------------------------------
     daily, n_missing = forecasting.build_daily_series(df_clean)
@@ -154,6 +158,15 @@ def main() -> dict:
                   "Anomaly_Confidence"]].sort_values(["Anomaly_Confidence", "IF_Flag_Freq"],
                                                     ascending=[True, False]
                                                     ).to_csv(out / "anomaly_confidence.csv", index=False)
+    tier_order = {"High": 0, "Medium": 1, "Low": 2}
+    (features.loc[features["SA_Confidence"] != "",
+                  ["district", "Period", "SA_Anomaly", "SA_IF_Flag_Freq", "SA_LOF_Flag",
+                   "SA_MCD_Flag", "SA_Confidence", "SA_Pattern", "Anomaly"]]
+     .sort_values(["SA_Confidence", "SA_IF_Flag_Freq", "district"],
+                  key=lambda c: c.map(tier_order) if c.name == "SA_Confidence" else c,
+                  ascending=[True, False, True])
+     .to_csv(out / "anomaly_seasonally_adjusted.csv", index=False))
+    sa_compare.to_csv(out / "anomaly_raw_vs_adjusted.csv", index=False)
     ix_effective.to_csv(out / "index_effective_weights.csv", index=False)
     ix_oat.to_csv(out / "index_sensitivity_one_at_a_time.csv", index=False)
     ix_mc.to_csv(out / "index_sensitivity_monte_carlo.csv", index=False)
@@ -194,6 +207,13 @@ def main() -> dict:
         "anomalies_medium_confidence": int(tiers.get("Medium", 0)),
         "anomalies_low_confidence": int(tiers.get("Low", 0)),
         "anomalies_stable_in_isolation_forest": int(features["Stable_Anomaly"].sum()),
+        "anomalies_raw_share_feb_or_jun_pct": float(sa_compare.loc[0, "Share of flags in Feb or Jun (%)"]),
+        "sa_anomalies": int(features["SA_Anomaly"].sum()),
+        "sa_anomalies_high_confidence": int(sa_tiers.get("High", 0)),
+        "sa_anomalies_high_confidence_one_off": int(((features["SA_Confidence"] == "High")
+                                                     & (features["SA_Pattern"] == "One-off")).sum()),
+        "sa_anomalies_share_feb_or_jun_pct": float(sa_compare.loc[1, "Share of flags in Feb or Jun (%)"]),
+        "sa_anomalies_also_raw_flags": int(sa_compare.loc[0, "Flagged by both views"]),
         "infra_index_district_rho_min": float(ix_mc.loc[0, "District rho (min)"]),
         "pressure_index_district_rho_min": float(ix_mc.loc[1, "District rho (min)"]),
         "pressure_index_top3_identical_pct": float(ix_mc.loc[1, "Draws with identical top-3 (%)"]),
@@ -205,6 +225,8 @@ def main() -> dict:
         "forecast_rmse": float(result["metrics"].loc[1, "Value"]),
         "forecast_mape_pct": float(result["metrics"].loc[2, "Value"]),
         "forecast_pi95_coverage_pct": float(result["metrics"].loc[4, "Value"]),
+        "forecast_missing_days_left_missing": int(n_missing),
+        "forecast_holdout_observed_days": int(result["metrics"].loc[5, "Value"]),
         "forecast_cv_folds": int(seasonal_cv["Folds"]),
         "forecast_cv_mae": float(seasonal_cv["MAE"]),
         "forecast_cv_mape_pct": float(seasonal_cv["MAPE (%)"]),

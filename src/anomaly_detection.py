@@ -20,6 +20,13 @@ module also asks how *trustworthy* they are without one:
 
 `confidence_table` combines both into High / Medium / Low tiers. A flag
 means "the data pattern is unusual", never "an incident occurred".
+
+The baseline features are not seasonally adjusted, so its flags are mostly
+seasonal peaks and troughs (June, February). `seasonally_adjusted_anomalies`
+repeats the detection after removing each district's usual level and each
+calendar month's usual level, so it finds months that are unusual *for that
+district at that time of year*. The two views answer different questions and
+are both kept.
 """
 
 from __future__ import annotations
@@ -191,3 +198,91 @@ def plot_anomaly_stability(features: pd.DataFrame):
     plt.tight_layout()
     save_fig(fig, "anomaly_stability")
     return fig
+
+
+# --------------------------------------------------------------------------
+# Seasonally adjusted detection
+# --------------------------------------------------------------------------
+SA_LOG_COLS = ("Total_Tourists", "Accidents")   # counts: adjust on the log scale
+
+
+def seasonally_adjust(features: pd.DataFrame,
+                      cols: list[str] = config.CLUSTER_FEATURES) -> pd.DataFrame:
+    """Remove the district effect and the calendar-month effect from each feature.
+
+    For every feature x (log1p for counts), the adjusted value is
+    x - district mean - calendar-month mean + overall mean, i.e. the residual
+    of an additive two-way (district + month) model. What remains is how far a
+    district-month sits from what its district and its season would predict.
+    """
+    X = features[cols].astype(float).copy()
+    for c in SA_LOG_COLS:
+        if c in X:
+            X[c] = np.log1p(X[c])
+    return (X - X.groupby(features["district"]).transform("mean")
+              - X.groupby(features["month"]).transform("mean") + X.mean())
+
+
+def seasonally_adjusted_anomalies(features: pd.DataFrame,
+                                  contamination: float = config.ISOLATION_CONTAMINATION,
+                                  threshold: float = config.ANOMALY_STABLE_THRESHOLD,
+                                  random_state: int = config.RANDOM_STATE) -> pd.DataFrame:
+    """Isolation Forest, seed stability and second-opinion detectors on the
+    seasonally adjusted features, with the same High / Medium / Low tiers as
+    `confidence_table`.
+
+    Returns a DataFrame aligned with `features`, with columns:
+
+    * ``SA_Anomaly``      - baseline-seed Isolation-Forest flag
+    * ``SA_IF_Flag_Freq`` - share of seeds that flag the cell
+    * ``SA_LOF_Flag``, ``SA_MCD_Flag`` - second-opinion detectors
+    * ``SA_Confidence``   - High / Medium / Low / ""
+    * ``SA_Pattern``      - "Recurring" if the same district and calendar
+      month is also flagged in the other year (more likely a district-specific
+      seasonal pattern than a one-off event), otherwise "One-off"
+    """
+    from sklearn.preprocessing import StandardScaler
+
+    X = StandardScaler().fit_transform(seasonally_adjust(features))
+    base = IsolationForest(contamination=contamination, random_state=random_state,
+                           n_estimators=300).fit_predict(X) == -1
+    freq = isolation_stability(X, contaminations=(contamination,))["freqs"][contamination]
+    second = second_opinion_detectors(X, contamination, random_state)
+
+    out = pd.DataFrame(index=features.index)
+    out["SA_Anomaly"] = base.astype(int)
+    out["SA_IF_Flag_Freq"] = np.round(freq, 2)
+    out["SA_LOF_Flag"] = second["LOF_Flag"].values
+    out["SA_MCD_Flag"] = second["MCD_Flag"].values
+    stable = freq >= threshold
+    other = (out["SA_LOF_Flag"] == 1) | (out["SA_MCD_Flag"] == 1)
+    out["SA_Confidence"] = np.where(stable & other, "High",
+                           np.where(stable, "Medium",
+                           np.where(base, "Low", "")))
+    flagged = out["SA_Confidence"] != ""
+    key = features["district"].astype(str) + "|" + features["month"].astype(str)
+    repeats = key[flagged].value_counts()
+    out["SA_Pattern"] = np.where(flagged, np.where(key.map(repeats).fillna(0) > 1,
+                                                   "Recurring", "One-off"), "")
+    return out
+
+
+def compare_raw_and_adjusted(features: pd.DataFrame) -> pd.DataFrame:
+    """Side-by-side summary of the raw and seasonally adjusted flag sets."""
+    peak = features["month"].isin([2, 6])
+    rows = []
+    for name, flag, tier in [("Raw features", "Anomaly", "Anomaly_Confidence"),
+                             ("Seasonally adjusted", "SA_Anomaly", "SA_Confidence")]:
+        f = features[flag] == 1
+        t = features[tier]
+        rows.append({
+            "View": name,
+            "Flags (5%)": int(f.sum()),
+            "High confidence": int((t == "High").sum()),
+            "Share of flags in Feb or Jun (%)": round(100 * float(peak[f].mean()), 1),
+            "Distinct calendar months flagged": int(features.loc[f, "month"].nunique()),
+        })
+    both = int(((features["Anomaly"] == 1) & (features["SA_Anomaly"] == 1)).sum())
+    out = pd.DataFrame(rows)
+    out["Flagged by both views"] = both
+    return out

@@ -1,9 +1,18 @@
 """
 forecasting.py
 ===============
-Builds a complete daily tourist-demand series (filling missing calendar
-days by time interpolation, mirroring the IoT gap-filling practice used
-elsewhere in the author's portfolio) and forecasts it.
+Builds a daily tourist-demand series and forecasts it.
+
+Missing days.  The records stop at the 27th of every month, so days 28-31
+(about 11% of the calendar) have no data.  They are **left missing**, not
+interpolated: the state-space SARIMAX (and the comparison ARIMA) handle
+missing observations directly through the Kalman filter, and every error
+metric and interval-coverage figure is computed on **observed days only**.
+Interpolated values are smooth and easy to predict, so scoring on them would
+flatter the model.  The two simple baselines need a value for every day, so
+they use the last observed value (naive) or the value 364 days earlier,
+interpolated within the training data only where that day is missing
+(seasonal naive).
 
 Why not a plain ARIMA?  The daily series has a very strong *annual* cycle
 (roughly 480 tourists/day in February versus ~1,800 in June) but almost no
@@ -52,10 +61,13 @@ _FOURIER_ANCHOR = pd.Timestamp("2000-01-01")
 # --------------------------------------------------------------------------
 # Series preparation
 # --------------------------------------------------------------------------
-def build_daily_series(df_clean: pd.DataFrame) -> tuple[pd.Series, int]:
-    """Aggregate tourists to a daily total and reindex onto a complete
-    calendar, filling missing sensor days via time interpolation.
-    Returns (daily_series, n_missing_days_filled).
+def build_daily_series(df_clean: pd.DataFrame,
+                       interpolate: bool = False) -> tuple[pd.Series, int]:
+    """Aggregate tourists to a daily total on a complete calendar.
+
+    Days with no records are left as NaN (the default) so that models treat
+    them as missing and metrics ignore them; `interpolate=True` restores the
+    earlier time-interpolated series. Returns (daily_series, n_missing_days).
     """
     daily = (df_clean.groupby(df_clean["timestamp"].dt.normalize())["tourist_count"]
              .sum().rename("tourists"))
@@ -63,14 +75,18 @@ def build_daily_series(df_clean: pd.DataFrame) -> tuple[pd.Series, int]:
 
     full_idx = pd.date_range(daily.index.min(), daily.index.max(), freq="D")
     n_missing = len(full_idx) - len(daily)
-    daily = daily.reindex(full_idx).interpolate("time").round()
+    daily = daily.reindex(full_idx)
+    if interpolate:
+        daily = daily.interpolate("time").round()
     daily.index.name = "date"
     return daily, n_missing
 
 
 def stationarity_test(daily: pd.Series) -> tuple[float, float]:
-    """Augmented Dickey-Fuller test; returns (statistic, p_value)."""
-    adf_stat, adf_p, *_ = adfuller(daily.values)
+    """Augmented Dickey-Fuller test; returns (statistic, p_value).
+    ADF needs an unbroken series, so missing days are interpolated for this
+    descriptive test only."""
+    adf_stat, adf_p, *_ = adfuller(daily.interpolate("time").dropna().values)
     return adf_stat, adf_p
 
 
@@ -139,15 +155,16 @@ def forecast_fourier(fit, index: pd.DatetimeIndex, k: int, alpha: float = 0.05):
 
 
 def naive_forecast(train: pd.Series, index: pd.DatetimeIndex) -> np.ndarray:
-    """Repeat the last observed value over the whole horizon."""
-    return np.repeat(float(train.iloc[-1]), len(index))
+    """Repeat the last observed (non-missing) value over the whole horizon."""
+    return np.repeat(float(train.dropna().iloc[-1]), len(index))
 
 
 def seasonal_naive_forecast(train: pd.Series, index: pd.DatetimeIndex,
                             lag: int = config.SEASONAL_NAIVE_LAG) -> np.ndarray:
     """Forecast each day with the value observed `lag` days earlier
-    (364 days = same weekday, one year ago). Uses training data only."""
-    past = train.reindex(index - pd.Timedelta(days=lag))
+    (364 days = same weekday, one year ago). Uses training data only; where
+    that day is missing, it is interpolated from neighbouring training days."""
+    past = train.interpolate("time").reindex(index - pd.Timedelta(days=lag))
     if past.isna().any():
         raise ValueError("Seasonal-naive needs at least `lag` days of history "
                          "before every forecast date.")
@@ -158,11 +175,23 @@ def seasonal_naive_forecast(train: pd.Series, index: pd.DatetimeIndex,
 # Metrics and cross-validation
 # --------------------------------------------------------------------------
 def _scores(y_true: np.ndarray, y_pred: np.ndarray) -> dict:
+    """MAE / RMSE / MAPE on observed days only (missing actuals are skipped)."""
+    y_true, y_pred = np.asarray(y_true, float), np.asarray(y_pred, float)
+    obs = np.isfinite(y_true)
+    y_true, y_pred = y_true[obs], y_pred[obs]
     return {
         "MAE": float(mean_absolute_error(y_true, y_pred)),
         "RMSE": float(np.sqrt(mean_squared_error(y_true, y_pred))),
         "MAPE (%)": float(np.mean(np.abs((y_true - y_pred) / y_true)) * 100),
     }
+
+
+def _coverage(y_true: np.ndarray, conf: pd.DataFrame) -> float:
+    """Share (%) of observed days inside the prediction interval."""
+    y = np.asarray(y_true, float)
+    obs = np.isfinite(y)
+    inside = (y >= conf["lower"].values) & (y <= conf["upper"].values)
+    return float(np.mean(inside[obs]) * 100)
 
 
 def rolling_origins(n_obs: int, horizon: int, step: int = config.CV_STEP,
@@ -220,8 +249,7 @@ def rolling_origin_cv(series: pd.Series, k: int,
         for name, p in preds.items():
             row = {"train_days": n, "fold_start": te.index[0], "model": name, **_scores(y, p)}
             if name.startswith("Fourier"):
-                row["PI coverage (%)"] = float(
-                    np.mean((y >= conf["lower"].values) & (y <= conf["upper"].values)) * 100)
+                row["PI coverage (%)"] = _coverage(y, conf)
             rows.append(row)
     return pd.DataFrame(rows)
 
@@ -255,12 +283,12 @@ def forecast_and_evaluate(daily: pd.Series, horizon: int = config.FORECAST_HORIZ
 
     y_true, y_pred = test.values, forecast_mean.values
     sc = _scores(y_true, y_pred)
-    coverage = float(np.mean((y_true >= conf["lower"].values) &
-                             (y_true <= conf["upper"].values)) * 100)
+    coverage = _coverage(y_true, conf)
     metrics = pd.DataFrame({
-        "Metric": ["MAE", "RMSE", "MAPE (%)", "Test mean (context)", "95% PI coverage (%)"],
+        "Metric": ["MAE", "RMSE", "MAPE (%)", "Test mean (context)", "95% PI coverage (%)",
+                   "Observed test days"],
         "Value": [round(sc["MAE"], 1), round(sc["RMSE"], 1), round(sc["MAPE (%)"], 2),
-                  round(test.mean(), 1), round(coverage, 1)],
+                  round(test.mean(), 1), round(coverage, 1), int(test.notna().sum())],
     })
 
     # Same holdout, simpler models -------------------------------------------
@@ -299,7 +327,7 @@ def forecast_and_evaluate(daily: pd.Series, horizon: int = config.FORECAST_HORIZ
 def plot_daily_series(daily: pd.Series):
     fig = plt.figure(figsize=(13, 5))
     plt.plot(daily.index, daily.values, color="#2c3e50", lw=0.9)
-    plt.title("Daily Tourist Demand - Complete Interpolated Series")
+    plt.title("Daily Tourist Demand (gaps = days with no records, left missing)")
     plt.xlabel("Date"); plt.ylabel("Total tourists / day")
     plt.tight_layout()
     save_fig(fig, "daily_demand_series")

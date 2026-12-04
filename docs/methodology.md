@@ -162,15 +162,37 @@ indirect):
   flag that is seed-dependent. The baseline `Anomaly` column (seed 42) is
   unchanged.
 
+**Seasonally adjusted view.** The baseline features are not seasonally
+adjusted, so its flags are mostly June and February extremes.
+`seasonally_adjust()` removes, from each feature (log1p for `Total_Tourists`
+and `Accidents`), its district mean and its calendar-month mean and adds back
+the overall mean — the residual of an additive district + month model.
+`seasonally_adjusted_anomalies()` re-runs the Isolation Forest, the 30-seed
+stability check and both second-opinion detectors on these residuals and
+assigns the same High / Medium / Low tiers (`SA_*` columns). A flagged cell
+whose district and calendar month is also flagged in the other year is marked
+*Recurring* (more likely a district-specific seasonal pattern), otherwise
+*One-off*. `compare_raw_and_adjusted()` summarises both views. With two years
+of data each district-month has only one comparison year, so the adjustment is
+approximate.
+
 A flag still means "the data pattern is unusual", never "an incident
 occurred".
 
 ## 10. Time-series forecasting
 
-- Trip-level records are aggregated to a **daily** total and reindexed
-  onto a complete calendar; missing sensor days are filled by **time
-  interpolation**.
-- Stationarity is checked with an Augmented Dickey-Fuller test.
+- Trip-level records are aggregated to a **daily** total on a complete
+  calendar. Days 28–31 of every month have no records (79 of 727 days); they
+  are **left missing**, not interpolated. SARIMAX and ARIMA are state-space
+  models and skip missing observations through the Kalman filter, and every
+  error metric and interval-coverage figure is computed on **observed days
+  only**. The naive baseline uses the last observed value; the seasonal-naive
+  baseline interpolates a missing lag day from training data only.
+  (An earlier version interpolated the whole series before splitting it,
+  which let the first test day leak into the last training value whenever a
+  training window ended on a missing day.)
+- Stationarity is checked with an Augmented Dickey-Fuller test (on an
+  interpolated copy, since ADF needs an unbroken series; descriptive only).
 - The daily series has a strong **annual** cycle (≈480 tourists/day in
   February vs ≈1,800 in June) and an essentially flat weekly profile, so a
   non-seasonal ARIMA cannot represent it. The main model is a regression of
@@ -257,13 +279,15 @@ does not validate the indices against official records.
   **not** validated against audited infrastructure or capacity records.
 - Anomaly labels are unsupervised; there is no verified incident register
   to validate precision/recall against. Stability and second-detector checks
-  (section 9) raise confidence but do not replace that, and the
-  high-confidence flags are seasonal extremes because the features are not
-  seasonally adjusted.
+  (section 9) raise confidence but do not replace that. The raw flags are
+  mostly seasonal extremes; the seasonally adjusted view addresses this, but
+  with two years of data it cannot separate a pattern that repeats in both
+  years from a district-specific season.
 - The forecast models the annual cycle with Fourier terms, but with only
-  ~2 yearly cycles the seasonal shape is estimated from little history. In
-  cross-validation it ties the seasonal-naive baseline rather than beating
-  it, and its 95% prediction intervals under-cover in the high season.
+  ~2 yearly cycles the seasonal shape is estimated from little history.
+  Averaged over cross-validation folds it does not beat the seasonal-naive
+  baseline (it misses most in June and July), and its 95% prediction
+  intervals under-cover in the high season.
   More years of data would help (see README → Future Scope).
 - Accident-driver results (section 11) describe association within this
   dataset, not a causal mechanism: fixed effects remove district and

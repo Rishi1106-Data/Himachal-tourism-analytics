@@ -199,9 +199,11 @@ vehicle-movement information. The variables include:
 **Coverage gap.** Records exist on 648 of the 727 calendar days: every month
 stops at the 27th, so days 28–31 have no data. Monthly panel totals therefore
 cover 27 days per month, which is the same for every district and does not bias
-comparisons between them. For the daily forecast (RQ4), the missing days are
-filled by time interpolation, so about 11% of the daily series is interpolated
-rather than observed.
+comparisons between them. For the daily forecast (RQ4), the missing days (about
+11% of the calendar) are **left missing** rather than filled in: the forecasting
+model handles gaps directly, and every error figure is computed on observed days
+only. An earlier version interpolated them, which leaked a little test-period
+data into training (see "What was revised").
 
 **From records to the panel** (`src/feature_engineering.py`). The cleaned
 records are aggregated to the 288-cell panel with volume, speed, congestion,
@@ -297,24 +299,48 @@ points to targeting places and seasons, not congestion alone.
 - All 11 high-confidence flags are **June or February** months — seasonal peaks
   and troughs, for example Kullu and Lahaul & Spiti in June 2023 and 2024.
 
-**Interpretation.** The flags are stable, but they mostly pick out seasonal
-extremes, because the features are not seasonally adjusted. They are a review
-list, not evidence of incidents.
+These flags answer "which months are most extreme?", so they mostly pick out
+the seasonal peaks and troughs. To ask instead "which months broke the usual
+pattern?", the detection was repeated after **seasonal adjustment**: each
+feature had its district's usual level and its calendar month's usual level
+removed.
+
+| View | Flags | High confidence | Flags in Feb or Jun | Calendar months covered |
+|---|---|---|---|---|
+| Raw features | 15 | 11 | 80% | 4 |
+| Seasonally adjusted | 15 | 10 | 20% | 7 |
+
+- Only 2 cells appear in both lists (Chamba Feb 2024, Solan Feb 2023).
+- The 10 high-confidence adjusted flags include Bilaspur Nov 2023, Chamba Aug
+  2024, Hamirpur Jan 2024, Lahaul & Spiti Oct 2023 and Sirmaur Nov 2024.
+- Lahaul & Spiti in March is flagged in **both** years, so it is more likely a
+  district-specific seasonal pattern than a one-off event. The other 8
+  high-confidence flags are one-off.
+
+**Interpretation.** The raw flags are stable but mostly seasonal extremes. The
+seasonally adjusted flags are the better list for spotting months that need an
+explanation. Both are review lists, not evidence of incidents.
 
 ### RQ4 — Short-term demand forecasting
 
+All scores below use observed days only (days 28–31 of each month have no
+records and are left missing).
+
 | Model | Holdout MAPE (60 days) | Rolling-CV MAE (9 folds) |
 |---|---|---|
-| Fourier-SARIMAX (annual terms + ARMA errors) | 12.9% | 165.2 |
-| Seasonal naive (same day last year) | 15.5% | 165.0 |
-| Earlier ARIMA (no annual cycle) | 16.0% | 308.2 |
-| Blend of SARIMAX and seasonal naive | 13.1% | **155.5** |
+| Fourier-SARIMAX (annual terms + ARMA errors) | 13.4% | 187.6 |
+| Seasonal naive (same day last year) | 15.8% | **163.6** |
+| Blend of SARIMAX and seasonal naive | **13.2%** | 165.9 |
+| Earlier ARIMA (no annual cycle) | 16.8% | 401.8 |
 
 **Interpretation.** Demand is forecastable to roughly 13% error on the holdout,
-and modelling the annual cycle halves the error of the earlier ARIMA in cross-
-validation. But with only two years of history, the model only **ties** the
-simple "same day last year" baseline, and its 95% intervals cover only about
-78–80% of days in two summer folds.
+and modelling the annual cycle cuts the earlier ARIMA's error by about half in
+cross-validation. The SARIMAX is the most accurate model in a typical window
+(lowest median error), but averaged over all windows it does **not** beat the
+simple "same day last year" baseline. It misses badly in the June and July
+windows (31% and 35% error), where two years of history are too little to pin
+down the peak, and its 95% intervals cover only 63% and 76% of days there. The
+blend of the two is the safest choice for planning.
 
 ### What was revised during the study, and why
 
@@ -336,6 +362,17 @@ rounds as checks exposed weak points:
    p-values, a Holm correction and a chi-square sensitivity check were added.
    All four decisions stayed the same, but H3 is now described by its relative
    size rather than its p-value.
+6. **Seasonal adjustment of anomalies.** The raw anomaly flags were mostly June
+   and February. A seasonally adjusted view was added, which finds a largely
+   different set of months; both views are kept.
+7. **Missing days in the forecast.** Days 28–31 were first filled by
+   interpolating the whole series before splitting it. When a training window
+   ended on a missing day (6 of 9 folds and the holdout), its last value was
+   partly built from the first test day — a small look-ahead leak. The days are
+   now left missing and scoring uses observed days only. The model's holdout
+   error barely changed (12.9% → 13.4%), but the simple baselines lost their
+   unfair advantage, and the SARIMAX now falls slightly behind the seasonal-
+   naive baseline in cross-validation instead of tying it.
 
 ---
 
@@ -347,8 +384,8 @@ rounds as checks exposed weak points:
 |---|---|
 | RQ1 | Yes — three clear regimes; pressure is concentrated in a few districts (led by Kullu) in summer, and this is robust to the index weights. |
 | RQ2 | Accidents are associated with congestion and speed across districts and seasons, but not reliably within a district-month. |
-| RQ3 | 11 high-confidence unusual district-months, all seasonal extremes. |
-| RQ4 | Yes, to about 13% error; no better than last year's same day in cross-validation, but far better than ignoring seasonality. |
+| RQ3 | Raw view: 11 high-confidence flags, all seasonal extremes. Seasonally adjusted view: 10 high-confidence months that broke their district's usual pattern, 8 of them one-off. |
+| RQ4 | Yes, to about 13% error on the holdout; across windows, no better than last year's same day, but far better than ignoring seasonality. Use the blend. |
 
 ### Decision for the manager
 
@@ -359,8 +396,8 @@ rounds as checks exposed weak points:
 | The congestion–accident link is between places and seasons, not within a district-month | Target safety spending by district and season; do not treat congestion relief alone as an accident fix | Transport and road-safety planners | Medium (association only) |
 | Weekends are not riskier than weekdays (H2) | No case for weekend-only safety measures | Traffic police | Medium |
 | Weather is associated with accidents (H3) | Tie safety alerts and patrols to weather forecasts | Disaster management, traffic police | Medium |
-| 11 high-confidence unusual district-months | Use as a monthly review list; check each against incident logs before acting | District control rooms | Medium (no incident register yet) |
-| Daily demand forecastable to ~13% error | Use for weekly staff rosters, with a "same day last year" check alongside | Tourism and transport departments | Medium (2 years of history) |
+| 10 high-confidence months that broke their district's usual pattern (seasonally adjusted) | Use as a monthly review list; check each against incident logs before acting | District control rooms | Medium (no incident register yet) |
+| Daily demand forecastable to ~13% error; the blend with "same day last year" is the safest | Use the blend for weekly staff rosters; add a safety margin in June–July, when errors are largest | Tourism and transport departments | Medium (2 years of history) |
 | `sensor_continuity` adds almost nothing to the infrastructure index | Revise the index or improve that sensor data before using it for budgets | Analytics team | High |
 
 ### Validity and reliability
@@ -375,8 +412,9 @@ rounds as checks exposed weak points:
 ### Limitations
 
 1. The data is a structured stand-in, not official telemetry.
-2. Two years of history limits the forecast and the seasonal adjustment, and
-   days 28–31 of each month are missing and interpolated in the daily series.
+2. Two years of history limits the forecast and the seasonal adjustment (each
+   district-month has only one comparison year), and days 28–31 of each month
+   have no records.
 3. No incident register is available to validate anomaly flags.
 4. With 12 districts, clustered standard errors are approximate.
 
@@ -400,8 +438,8 @@ are needed:
 5. **Causal follow-up.** Look for a natural experiment — a road closure, a new
    bypass or a policy change — to support a difference-in-differences design for
    RQ2.
-6. **Seasonal adjustment** of the anomaly features, so the detector finds
-   unusual months rather than peak months.
+6. **More years of data**, so that the seasonal adjustment and the forecast's
+   summer peak are estimated from more than two cycles.
 
 ---
 

@@ -141,7 +141,7 @@ weather, congestion, safety-risk score, and accident flag), can we:
 - **Honest evaluation.** The hypothesis-testing section reports a
   **non-significant result** (H2) rather than only significant ones, and
   the forecast is benchmarked against naive baselines in rolling
-  cross-validation — where it only *ties* the seasonal-naive baseline —
+  cross-validation — where it does *not* beat the seasonal-naive baseline —
   and its prediction-interval under-coverage is reported, not hidden.
 - **Reusable package, not a monolithic notebook.** All logic lives in an
   importable `src/` package with docstrings, so the same functions power
@@ -346,11 +346,16 @@ Generated directly from the most recent pipeline run
   evidence that congestion management alone would cut accidents.
 - Short-term demand is forecastable to **~13% MAPE on the final 60-day
   holdout** (**~17–19% averaged over 9 rolling windows**), enough to inform —
-  though not fully automate — rostering of transport and safety resources.
+  though not fully automate — rostering of transport and safety resources. A
+  simple "same day last year" forecast does as well across windows, so it
+  should be used alongside the model.
 - **15 anomalous district-months** (≈5.2% of the panel) were flagged for
   manual operational review; **11 of them are high-confidence** (stable
   across seeds and also flagged by a second detector) and all 11 sit at the
-  seasonal extremes — June (peak) or February (trough).
+  seasonal extremes — June (peak) or February (trough). After **seasonal
+  adjustment**, a different set emerges: 10 high-confidence months that are
+  unusual *for that district at that time of year* (e.g. Bilaspur Nov 2023,
+  Chamba Aug 2024), only 2 of which overlap with the raw list.
 
 ## Results
 
@@ -359,30 +364,43 @@ Generated directly from the most recent pipeline run
 | Data cleaning | 100,000 rows validated · 0 duplicates found · 263 extreme speed/congestion values winsorised |
 | Hypothesis testing | 3 of 4 tests significant at α = 0.05 (see table below) — reported honestly, including the non-significant one |
 | Clustering | k = 3 selected by silhouette · **silhouette = 0.487** · PC1+PC2 explain ~87% of variance |
-| Anomaly detection | 15 / 288 district-months flagged (5.2%) · 12 stable across 30 seeds · **11 high / 1 medium / 3 low confidence** (see below) |
-| Forecasting | Fourier-SARIMAX (K = 8 annual harmonics, ARMA(1,1) errors) · **MAE = 102.7** · **RMSE = 132.1** · **MAPE = 12.9%** on a 60-day holdout (previous ARIMA(0,1,1): MAE 122.4, MAPE 16.0%) · 95% interval covered 93% of holdout days |
+| Anomaly detection | 15 / 288 district-months flagged (5.2%) · 12 stable across 30 seeds · **11 high / 1 medium / 3 low confidence**, 80% of flags in Feb or Jun · seasonally adjusted: **10 high-confidence**, 20% in Feb or Jun, 2 shared with the raw list (see below) |
+| Forecasting | Fourier-SARIMAX (K = 4 annual harmonics, ARMA(1,1) errors) · **MAE = 103.4** · **RMSE = 127.1** · **MAPE = 13.4%** on a 60-day holdout, scored on its 54 observed days (previous ARIMA: MAE 130.9, MAPE 16.8%) · 95% interval covered all observed holdout days |
 | Driver analysis | `Avg_Congestion` tops impurity and held-out-permutation rankings, but is 3rd by SHAP and its association disappears with district + month fixed effects (rate ratio 0.84/SD, p = 0.10) · RF generalises to unseen districts (R² 0.49 vs 0.44 on random folds) |
 | Index robustness | Infrastructure ranking identical in 2,000 weight draws; Pressure top-3 identical in 100% of draws, other districts move ≤ 5 places · PCA weighting agrees (Spearman 0.99 / 0.985 per cell) |
 
 **Forecast model comparison** (`data/processed/forecast_cv_summary.csv`) —
-9 expanding-window folds, each forecasting 60 days ahead (lower is better):
+9 expanding-window folds, each forecasting 60 days ahead (lower is better).
+All scores use **observed days only**: days 28–31 of every month have no
+records and are left missing rather than interpolated (see below).
 
 | Model | CV MAE | CV MAPE (%) | 60-day holdout MAPE (%) |
 |---|---|---|---|
-| Blend (SARIMAX + seasonal naive) | **155.5** | **17.0** | 13.1 |
-| Seasonal naive (same weekday, 364 days ago) | 165.0 | 17.5 | 15.5 |
-| **Fourier-SARIMAX (K = 8)** | 165.2 | 18.6 | **12.9** |
-| Naive (last value) | 277.3 | 35.7 | 16.1 |
-| ARIMA, AIC grid (previous model) | 308.2 | 39.9 | 16.0 |
+| Seasonal naive (same weekday, 364 days ago) | **163.6** | 17.5 | 15.8 |
+| Blend (SARIMAX + seasonal naive) | 165.9 | **17.4** | **13.2** |
+| **Fourier-SARIMAX (K = 4)** | 187.6 | 19.3 | 13.4 |
+| ARIMA, AIC grid (previous model) | 401.8 | 53.7 | 16.8 |
+| Naive (last value) | 402.8 | 53.4 | 17.8 |
 
-What this says, honestly: the earlier ARIMA was no better than repeating the
-last value, and the seasonal model cuts cross-validated error by ~46%. But
-with only two years of data it merely *ties* the simple seasonal-naive
-baseline across folds; the two are best used together (the blend). Weekly
-seasonality was tested and gave no benefit — day-of-week averages are flat.
-The model's 95% prediction intervals covered ~90% of days on average across
-folds (78–80% in two summer folds), i.e. they are somewhat over-confident
-in the high season.
+What this says, honestly: modelling the annual cycle cuts cross-validated error
+by ~53% against the earlier ARIMA, and the seasonal model is the most accurate
+in a typical window (lowest median MAPE, 16.7%). But averaged over all folds it
+does **not** beat the simple seasonal-naive baseline: it misses badly in the
+June and July folds (31% and 35% MAPE), where two years of history are too
+little to pin down the peak. The blend is the safest single choice. Weekly
+seasonality was tested and gave no benefit. The 95% prediction intervals
+covered ~89% of observed days on average, but only 63% and 76% in the June and
+July folds, so they are over-confident in the high season.
+
+**Missing days and an earlier leak.** The earlier version filled days 28–31 by
+interpolating over the whole series *before* splitting it into training and
+test periods. When a training window ended on a missing day — 6 of the 9 folds
+and the final holdout — its last value was partly built from the first test
+day, so the baselines had seen a little of the future. Leaving the days missing
+removes that leak; it is why the naive and ARIMA errors are higher than in the
+earlier version. The state-space SARIMAX and ARIMA handle the gaps directly,
+and the seasonal-naive baseline interpolates a missing lag day from training
+data only.
 
 **Hypothesis-testing detail** (α = 0.05, from `data/processed/hypothesis_test_results.csv`).
 With 100,000 trips almost any difference is "significant", so each test also
@@ -481,6 +499,27 @@ All 11 high-confidence cells are June (the demand peak) or February (the
 trough), i.e. the detector is largely picking out the seasonal extremes; the
 features are not seasonally adjusted.
 
+**Seasonally adjusted view** (`anomaly_detection.seasonally_adjusted_anomalies`,
+`data/processed/anomaly_seasonally_adjusted.csv`). Each feature has its
+district's usual level and its calendar month's usual level removed (counts on
+the log scale), and the same Isolation Forest, seed-stability and
+second-detector checks are repeated. This asks a different question: which
+months are unusual *for that district at that time of year*?
+
+| View | Flags | High confidence | Flags in Feb or Jun | Calendar months covered |
+|---|---|---|---|---|
+| Raw features | 15 | 11 | 80% | 4 |
+| Seasonally adjusted | 15 | 10 | 20% | 7 |
+
+Only 2 cells are flagged by both views (Chamba 2024-02, Solan 2023-02). The
+10 high-confidence adjusted flags are Bilaspur 2023-11, Chamba 2024-02 and
+2024-08, Hamirpur 2024-01, Kinnaur 2024-02, Lahaul & Spiti 2023-03, 2023-10
+and 2024-03, Sirmaur 2024-11 and Solan 2023-02. Lahaul & Spiti in March is
+flagged in **both** years, so it is more likely a district-specific seasonal
+pattern than a one-off event (marked *Recurring*); the other 8 are *One-off*.
+The raw list answers "which months are most extreme?" and the adjusted list
+answers "which months broke the usual pattern?"; both are kept.
+
 ### Do the composite indices depend on their weights?
 
 Every weight was scaled by up to ±20% (one at a time, and jointly over 2,000
@@ -555,13 +594,17 @@ any of the organisations above.
 - Anomaly detection is unsupervised; there is still no verified incident
   register to compute precision/recall against. Stability across seeds and
   agreement with Local Outlier Factor raise confidence in 11 of the 15
-  flags, but those are all seasonal extremes (the features are not
-  seasonally adjusted), and the robust-Mahalanobis detector agrees on only 4.
-- The forecast now models the annual cycle explicitly (Fourier terms), but
+  flags, but those are all seasonal extremes, and the robust-Mahalanobis
+  detector agrees on only 4. The seasonally adjusted view removes that bias,
+  but with only two years each district-month has one comparison year, so a
+  pattern that repeats in both years cannot be told apart from a seasonal one.
+- The forecast models the annual cycle explicitly (Fourier terms), but
   with only ~2 yearly cycles the seasonal shape is estimated from very
-  little history: it ties the seasonal-naive baseline in cross-validation,
-  and its 95% prediction intervals under-cover in the high season
-  (≈78–80% in two summer folds). Weekly seasonality showed no signal.
+  little history: averaged over cross-validation folds it does not beat the
+  seasonal-naive baseline, and its 95% prediction intervals under-cover in
+  the high season (63% and 76% in the June and July folds). Days 28–31 of
+  every month have no records (~11% of days); they are left missing and
+  excluded from scoring. Weekly seasonality showed no signal.
 - Accident-driver results reflect **association**, not a causal mechanism.
   Fixed effects remove district-level and calendar-month confounding, but not
   anything that varies within a district-month, and with only 12 districts the

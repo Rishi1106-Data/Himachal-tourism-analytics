@@ -1,0 +1,16 @@
+district,Period,SA_Anomaly,SA_IF_Flag_Freq,SA_LOF_Flag,SA_MCD_Flag,SA_Confidence,SA_Pattern,Anomaly
+Bilaspur,2023-11,1,1.0,1,1,High,One-off,0
+Chamba,2024-02,1,1.0,1,1,High,One-off,1
+Chamba,2024-08,1,1.0,1,1,High,One-off,0
+Hamirpur,2024-01,1,1.0,1,0,High,One-off,0
+Kinnaur,2024-02,1,1.0,1,1,High,One-off,0
+Lahaul & Spiti,2023-03,1,1.0,1,0,High,Recurring,0
+Lahaul & Spiti,2023-10,1,1.0,1,1,High,One-off,0
+Lahaul & Spiti,2024-03,1,1.0,1,0,High,Recurring,0
+Sirmaur,2024-11,1,1.0,1,0,High,One-off,0
+Solan,2023-02,1,1.0,1,1,High,One-off,1
+Kullu,2023-03,1,1.0,0,0,Medium,One-off,0
+Mandi,2023-03,1,1.0,0,0,Medium,One-off,0
+Sirmaur,2024-10,1,1.0,0,0,Medium,One-off,0
+Solan,2024-04,1,0.8,0,0,Medium,One-off,0
+Lahaul & Spiti,2023-11,1,0.77,0,0,Low,One-off,0
