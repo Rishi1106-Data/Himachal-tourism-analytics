@@ -6,6 +6,9 @@
 
 *An end-to-end analytics pipeline — cleaning, statistical inference, unsupervised segmentation, anomaly detection, and time-series forecasting — applied to 100,000 tourist-vehicle movement records across 12 districts.*
 
+**Author:** [Rishiraj Karn](https://www.linkedin.com/in/rishi1106/) — M.Sc. Data Science & Management, IIT Ropar & IIM Amritsar<br>
+**Faculty Guide:** [Prof. Abhilasha Nanda](https://www.linkedin.com/in/abhilasha-nanda-191a7a32/), IIT Ropar
+
 [![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-1.4-F7931E?logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
 [![pandas](https://img.shields.io/badge/pandas-2.x-150458?logo=pandas&logoColor=white)](https://pandas.pydata.org/)
