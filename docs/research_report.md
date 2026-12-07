@@ -251,6 +251,17 @@ same conclusion (χ² = 95.3, p < 0.001).
 - K-Means finds **three regimes** (silhouette = 0.49): a *low-volume / low-strain
   zone* (160 district-months), an *elevated-accident corridor* (92) and a
   *high-pressure tourism hotspot* (36).
+
+| Segment | District-months | Avg tourists / month | Avg congestion | Accidents per 1,000 trips | Avg speed (km/h) | Typical members |
+|---|---|---|---|---|---|---|
+| **High-pressure tourism hotspot** | 36 | 3,738 | 93.9 (highest) | 5.3 | 39.7 | Summer months (mostly June and May) in Bilaspur, Mandi, Sirmaur, Shimla, Solan and Kullu |
+| **Elevated-accident corridor** | 92 | 1,742 | 77.6 | **12.4 (highest)** | 33.3 (slowest) | Nearly every month of the mountain districts Kinnaur, Lahaul & Spiti, Chamba and Kullu (65% mountain roads) |
+| **Low-volume / low-strain zone** | 160 | 1,553 | 56.8 (lowest) | 3.1 (lowest) | 51.2 | Off-season months in the lower-hill districts Kangra, Hamirpur, Una, Shimla and Solan |
+
+Segments group **district-months**, not districts, so one district can sit in
+different segments in different months (e.g. Kullu in a busy June versus a quiet
+February).
+
 - Demand peaks in **June**. **Kullu** carries the highest tourist volume;
   **Kinnaur** has the highest accident rate per 1,000 trips.
 - **Robustness of the indices.** Changing any weight by ±20%, alone or all
@@ -298,6 +309,12 @@ points to targeting places and seasons, not congestion alone.
   opinions, the 15 flags split into **11 high**, 1 medium and 3 low confidence.
 - All 11 high-confidence flags are **June or February** months — seasonal peaks
   and troughs, for example Kullu and Lahaul & Spiti in June 2023 and 2024.
+
+| Confidence | District-months flagged |
+|---|---|
+| **High (11)** — flagged in almost every one of 30 runs and by a second detector | **June:** Kullu 2023 & 2024, Mandi 2023, Lahaul & Spiti 2023 & 2024, Kinnaur 2024, Shimla 2024. **February:** Solan 2023, Chamba 2024, Kullu 2024, Lahaul & Spiti 2024 |
+| **Medium (1)** — stable, but no second detector agrees | Hamirpur Feb 2023 |
+| **Low (3)** — flagged in under 35% of runs | Lahaul & Spiti Sep 2023, Dec 2023 and Dec 2024 |
 
 These flags answer "which months are most extreme?", so they mostly pick out
 the seasonal peaks and troughs. To ask instead "which months broke the usual

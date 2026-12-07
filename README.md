@@ -372,6 +372,18 @@ Generated directly from the most recent pipeline run
 | Driver analysis | `Avg_Congestion` tops impurity and held-out-permutation rankings, but is 3rd by SHAP and its association disappears with district + month fixed effects (rate ratio 0.84/SD, p = 0.10) · RF generalises to unseen districts (R² 0.49 vs 0.44 on random folds) |
 | Index robustness | Infrastructure ranking identical in 2,000 weight draws; Pressure top-3 identical in 100% of draws, other districts move ≤ 5 places · PCA weighting agrees (Spearman 0.99 / 0.985 per cell) |
 
+**Tourism segments** (K-Means, k = 3, `data/processed/clustered_dataset.csv`)
+
+| Segment | District-months | Avg tourists / month | Avg congestion | Accidents per 1,000 trips | Avg speed (km/h) | Typical members |
+|---|---|---|---|---|---|---|
+| **High-pressure tourism hotspot** | 36 | 3,738 | 93.9 (highest) | 5.3 | 39.7 | Summer months (mostly June and May) in Bilaspur, Mandi, Sirmaur, Shimla, Solan and Kullu |
+| **Elevated-accident corridor** | 92 | 1,742 | 77.6 | **12.4 (highest)** | 33.3 (slowest) | Nearly every month of the mountain districts Kinnaur, Lahaul & Spiti, Chamba and Kullu (65% mountain roads) |
+| **Low-volume / low-strain zone** | 160 | 1,553 | 56.8 (lowest) | 3.1 (lowest) | 51.2 | Off-season months in the lower-hill districts Kangra, Hamirpur, Una, Shimla and Solan |
+
+Segments group **district-months**, not districts, so one district can sit in
+different segments in different months (e.g. Kullu in a busy June versus a quiet
+February).
+
 **Forecast model comparison** (`data/processed/forecast_cv_summary.csv`) —
 9 expanding-window folds, each forecasting 60 days ahead (lower is better).
 All scores use **observed days only**: days 28–31 of every month have no
