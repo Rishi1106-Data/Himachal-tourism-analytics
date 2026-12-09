@@ -447,14 +447,15 @@ rounds as checks exposed weak points:
 
 | Finding | Decision it supports | Who decides | Confidence |
 |---|---|---|---|
-| Demand peaks in June; Kullu carries the highest volume | Schedule extra traffic staff, parking and sanitation for Kullu and other high-pressure districts in May–July | District administration, tourism department | High (consistent across all checks) |
-| Kinnaur has the highest accident rate per 1,000 trips | Prioritise Kinnaur for road-safety audits and spending | Public Works Department, traffic police | Medium (one dataset) |
+| Demand peaks in June and concentrates in a few districts (hotspot segment: mostly May–June in Kullu, Shimla, Mandi, Bilaspur, Sirmaur, Solan); Kullu carries the highest volume | Schedule extra traffic staff, parking and sanitation for those districts in May–July rather than spreading them evenly | District administration, tourism department | High (consistent across all checks) |
+| The mountain corridor (Kinnaur, Lahaul & Spiti, Chamba, Kullu) has 12.4 accidents per 1,000 trips, about 4× the low-strain zone, in nearly every month; Kinnaur has the highest rate | Prioritise these districts for year-round road-safety audits and spending, starting with Kinnaur | Public Works Department, traffic police | Medium (one dataset) |
 | The congestion–accident link is between places and seasons, not within a district-month | Target safety spending by district and season; do not treat congestion relief alone as an accident fix | Transport and road-safety planners | Medium (association only) |
 | Weekends are not riskier than weekdays (H2) | No case for weekend-only safety measures | Traffic police | Medium |
-| Weather is associated with accidents (H3) | Tie safety alerts and patrols to weather forecasts | Disaster management, traffic police | Medium |
+| Accidents are about 2.1–2.4× more frequent in fog and rain than in clear weather (H3) | Tie safety alerts, patrols and speed advisories to weather forecasts | Disaster management, traffic police | Medium |
 | 10 high-confidence months that broke their district's usual pattern (seasonally adjusted) | Use as a monthly review list; check each against incident logs before acting | District control rooms | Medium (no incident register yet) |
 | Daily demand forecastable to ~13% error; the blend with "same day last year" is the safest | Use the blend for weekly staff rosters; add a safety margin in June–July, when errors are largest | Tourism and transport departments | Medium (2 years of history) |
 | `sensor_continuity` adds almost nothing to the infrastructure index | Revise the index or improve that sensor data before using it for budgets | Analytics team | High |
+| Two years from 12 districts can detect only large effects (simulation check) | Request at least 4–6 years of official data before drawing finer conclusions | Analytics team, with the tourism and transport departments | High |
 
 ### Validity and reliability
 

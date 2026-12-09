@@ -331,34 +331,51 @@ weight-sensitivity rank ranges) are in
 
 ## Business Insights
 
-Generated directly from the most recent pipeline run
-(`data/processed/pipeline_summary.json`):
+From the most recent pipeline run (`data/processed/pipeline_summary.json` and
+the result tables in `data/processed/`). The data is a structured stand-in, so
+these show what the method would tell a planner; they need confirming on
+official data before acting on them.
 
-- **Demand peaks in June** — capacity, staffing, and traffic management
-  should scale up ahead of the summer surge.
-- **Kullu carries the highest tourist volume** — a priority for parking,
-  sanitation, and crowd-flow investment.
-- **Kinnaur has the highest accident rate per 1,000 trips** — a candidate
-  for targeted road-safety spending.
-- **Congestion is the top accident correlate in the Random-Forest ranking
-  (impurity and held-out permutation), but that association is mostly
-  between-district and seasonal.** SHAP ranks speed first and congestion
-  third; and once district and calendar-month effects are removed the
-  congestion association is no longer distinguishable from zero (rate ratio
-  0.84 per SD, 95% CI 0.68–1.03). Use it to *locate* hotspots, not as
-  evidence that congestion management alone would cut accidents.
-- Short-term demand is forecastable to **~13% MAPE on the final 60-day
-  holdout** (**~17–19% averaged over 9 rolling windows**), enough to inform —
-  though not fully automate — rostering of transport and safety resources. A
-  simple "same day last year" forecast does as well across windows, so it
-  should be used alongside the model.
-- **15 anomalous district-months** (≈5.2% of the panel) were flagged for
-  manual operational review; **11 of them are high-confidence** (stable
-  across seeds and also flagged by a second detector) and all 11 sit at the
-  seasonal extremes — June (peak) or February (trough). After **seasonal
-  adjustment**, a different set emerges: 10 high-confidence months that are
-  unusual *for that district at that time of year* (e.g. Bilaspur Nov 2023,
-  Chamba Aug 2024), only 2 of which overlap with the raw list.
+1. **Plan summer capacity for a few districts.** Demand peaks in **June**, and
+   the *high-pressure hotspot* segment is mostly May–June in Kullu, Shimla,
+   Mandi, Bilaspur, Sirmaur and Solan — about 2.4× the tourists of a
+   low-strain month and the worst congestion. **Kullu** carries the highest
+   volume overall. Extra traffic staff, parking and sanitation belong there in
+   May–July.
+2. **Spend on road safety in the mountain districts, all year.** The
+   *elevated-accident corridor* — nearly every month of Kinnaur, Lahaul &
+   Spiti, Chamba and Kullu — has **12.4 accidents per 1,000 trips**, about 4×
+   the low-strain zone (3.1). The risk comes from terrain, not just the season.
+   **Kinnaur** has the highest accident rate of any district.
+3. **Easing congestion alone will not cut accidents.** Congestion tops the
+   first-pass Random-Forest ranking, but SHAP ranks speed first, and once
+   district and calendar-month effects are removed the congestion link is no
+   longer distinguishable from zero (rate ratio 0.84 per SD, 95% CI 0.67–1.06
+   with a small-sample correction). The link reflects busy places and seasons:
+   use it to *locate* hotspots, not as proof that congestion management alone
+   would reduce accidents.
+4. **Tie safety measures to the weather forecast.** Accidents per 1,000 trips
+   are **11.0 in fog and 9.8 in rain versus 4.6 in clear weather** (about
+   2.1–2.4×). Weather-triggered patrols, warnings and speed advisories are a
+   cheap, targeted response.
+5. **Do not focus on weekends.** Weekend and weekday safety risk do not differ
+   (effect size d = −0.009), so weekend-only safety drives are not supported.
+6. **Use the forecast for rostering, with a summer margin.** Daily demand is
+   forecastable to **~13% MAPE on the final 60-day holdout** (~17–19% averaged
+   over 9 rolling windows). A simple "same day last year" forecast does as well
+   across windows, so the **blend of the two** is the safest choice. Errors are
+   largest in June–July, so plan extra slack then.
+7. **Use the anomaly list as a monthly review checklist.** 15 district-months
+   (5.2%) are flagged; the 11 high-confidence raw flags are all June or
+   February extremes. After **seasonal adjustment**, 10 high-confidence months
+   broke their district's usual pattern (e.g. Bilaspur Nov 2023, Chamba Aug
+   2024). Check each against incident logs — a prompt to ask "what happened?",
+   not an alert.
+8. **Fix the data before using it for budgets.** `sensor_continuity` carries a
+   20% weight in the infrastructure index but only ~2% of its real influence,
+   so that sensor data needs improving or the index revising. The simulation
+   check shows that **at least 4–6 years** of real data are needed before
+   smaller within-district effects can be detected reliably.
 
 ## Results
 
