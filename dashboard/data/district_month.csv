@@ -1,0 +1,289 @@
+district,month_start,year,month,month_name,trip_records,total_tourists,avg_congestion,avg_safety_risk,accidents,accident_rate_per_1k_trips,bad_weather_share,infrastructure_index,tourist_pressure_index,segment,segment_order,is_anomaly,anomaly_confidence,latitude,longitude
+Bilaspur,2023-01-01,2023,1,Jan,283,1250,57.13,0.438,0,0.0,0.293,80.61,24.83,Low-volume / low-strain zone,3,0,Not flagged,31.3296,76.7565
+Bilaspur,2023-02-01,2023,2,Feb,240,574,51.25,0.437,0,0.0,0.233,83.83,9.12,Low-volume / low-strain zone,3,0,Not flagged,31.3296,76.7565
+Bilaspur,2023-03-01,2023,3,Mar,300,1814,59.62,0.425,0,0.0,0.197,80.77,35.11,Low-volume / low-strain zone,3,0,Not flagged,31.3296,76.7565
+Bilaspur,2023-04-01,2023,4,Apr,388,2696,65.89,0.41,1,2.58,0.052,78.48,46.62,Low-volume / low-strain zone,3,0,Not flagged,31.3296,76.7565
+Bilaspur,2023-05-01,2023,5,May,495,3216,96.66,0.46,4,8.08,0.164,66.4,61.55,High-pressure tourism hotspot,1,0,Not flagged,31.3296,76.7565
+Bilaspur,2023-06-01,2023,6,Jun,725,5269,99.97,0.502,2,2.76,0.095,66.17,80.12,High-pressure tourism hotspot,1,0,Not flagged,31.3296,76.7565
+Bilaspur,2023-07-01,2023,7,Jul,291,878,63.4,0.455,1,3.44,0.282,77.68,19.22,Low-volume / low-strain zone,3,0,Not flagged,31.3296,76.7565
+Bilaspur,2023-08-01,2023,8,Aug,267,1128,49.79,0.366,0,0.0,0.146,83.8,18.39,Low-volume / low-strain zone,3,0,Not flagged,31.3296,76.7565
+Bilaspur,2023-09-01,2023,9,Sep,302,1844,58.81,0.447,3,9.93,0.325,78.79,32.52,Low-volume / low-strain zone,3,0,Not flagged,31.3296,76.7565
+Bilaspur,2023-10-01,2023,10,Oct,234,1462,46.02,0.391,2,8.55,0.085,83.51,27.52,Low-volume / low-strain zone,3,0,Not flagged,31.3296,76.7565
+Bilaspur,2023-11-01,2023,11,Nov,197,802,41.31,0.334,0,0.0,0.096,85.63,12.39,Low-volume / low-strain zone,3,0,Not flagged,31.3296,76.7565
+Bilaspur,2023-12-01,2023,12,Dec,404,1533,83.52,0.494,2,4.95,0.314,69.66,35.18,Low-volume / low-strain zone,3,0,Not flagged,31.3296,76.7565
+Bilaspur,2024-01-01,2024,1,Jan,349,1468,61.17,0.427,0,0.0,0.163,81.33,26.5,Low-volume / low-strain zone,3,0,Not flagged,31.3296,76.7565
+Bilaspur,2024-02-01,2024,2,Feb,281,1268,56.57,0.473,1,3.56,0.299,79.85,24.02,Low-volume / low-strain zone,3,0,Not flagged,31.3296,76.7565
+Bilaspur,2024-03-01,2024,3,Mar,357,2331,58.73,0.411,1,2.8,0.12,81.53,38.52,Low-volume / low-strain zone,3,0,Not flagged,31.3296,76.7565
+Bilaspur,2024-04-01,2024,4,Apr,467,2933,81.94,0.439,0,0.0,0.113,72.66,53.57,High-pressure tourism hotspot,1,0,Not flagged,31.3296,76.7565
+Bilaspur,2024-05-01,2024,5,May,626,3473,98.71,0.44,3,4.79,0.081,68.05,63.48,High-pressure tourism hotspot,1,0,Not flagged,31.3296,76.7565
+Bilaspur,2024-06-01,2024,6,Jun,531,3481,91.32,0.448,1,1.88,0.07,69.67,61.92,High-pressure tourism hotspot,1,0,Not flagged,31.3296,76.7565
+Bilaspur,2024-07-01,2024,7,Jul,290,1265,57.03,0.449,3,10.34,0.328,78.16,24.5,Low-volume / low-strain zone,3,0,Not flagged,31.3296,76.7565
+Bilaspur,2024-08-01,2024,8,Aug,264,1373,48.71,0.443,2,7.58,0.239,81.66,25.34,Low-volume / low-strain zone,3,0,Not flagged,31.3296,76.7565
+Bilaspur,2024-09-01,2024,9,Sep,308,1241,61.31,0.441,1,3.25,0.208,80.84,23.82,Low-volume / low-strain zone,3,0,Not flagged,31.3296,76.7565
+Bilaspur,2024-10-01,2024,10,Oct,308,1213,66.79,0.394,1,3.25,0.078,76.87,28.49,Low-volume / low-strain zone,3,0,Not flagged,31.3296,76.7565
+Bilaspur,2024-11-01,2024,11,Nov,355,1332,68.12,0.397,0,0.0,0.163,77.35,27.08,Low-volume / low-strain zone,3,0,Not flagged,31.3296,76.7565
+Bilaspur,2024-12-01,2024,12,Dec,451,2452,83.06,0.471,2,4.43,0.242,70.32,46.86,High-pressure tourism hotspot,1,0,Not flagged,31.3296,76.7565
+Chamba,2023-01-01,2023,1,Jan,217,948,66.76,0.653,0,0.0,0.525,44.08,24.72,Elevated-accident corridor,2,0,Not flagged,32.556,76.1256
+Chamba,2023-02-01,2023,2,Feb,272,1363,68.34,0.572,4,14.71,0.346,45.13,30.03,Elevated-accident corridor,2,0,Not flagged,32.556,76.1256
+Chamba,2023-03-01,2023,3,Mar,247,1015,71.6,0.62,2,8.1,0.425,45.4,25.28,Elevated-accident corridor,2,0,Not flagged,32.556,76.1256
+Chamba,2023-04-01,2023,4,Apr,336,1842,84.35,0.656,4,11.9,0.449,40.71,44.18,Elevated-accident corridor,2,0,Not flagged,32.556,76.1256
+Chamba,2023-05-01,2023,5,May,366,2207,95.84,0.691,4,10.93,0.404,36.97,54.21,Elevated-accident corridor,2,0,Not flagged,32.556,76.1256
+Chamba,2023-06-01,2023,6,Jun,494,3141,99.93,0.707,5,10.12,0.385,33.36,63.02,Elevated-accident corridor,2,0,Not flagged,32.556,76.1256
+Chamba,2023-07-01,2023,7,Jul,261,1372,71.1,0.619,4,15.33,0.525,41.9,32.77,Elevated-accident corridor,2,0,Not flagged,32.556,76.1256
+Chamba,2023-08-01,2023,8,Aug,242,1357,65.29,0.594,2,8.26,0.343,46.41,31.18,Elevated-accident corridor,2,0,Not flagged,32.556,76.1256
+Chamba,2023-09-01,2023,9,Sep,336,1336,85.15,0.652,4,11.9,0.417,36.72,35.05,Elevated-accident corridor,2,0,Not flagged,32.556,76.1256
+Chamba,2023-10-01,2023,10,Oct,278,1270,70.7,0.532,2,7.19,0.194,46.77,29.75,Elevated-accident corridor,2,0,Not flagged,32.556,76.1256
+Chamba,2023-11-01,2023,11,Nov,261,1255,71.11,0.606,3,11.49,0.368,43.88,31.79,Elevated-accident corridor,2,0,Not flagged,32.556,76.1256
+Chamba,2023-12-01,2023,12,Dec,383,2681,97.84,0.662,4,10.44,0.58,34.79,58.67,Elevated-accident corridor,2,0,Not flagged,32.556,76.1256
+Chamba,2024-01-01,2024,1,Jan,221,1021,57.86,0.622,1,4.53,0.407,48.22,20.9,Elevated-accident corridor,2,0,Not flagged,32.556,76.1256
+Chamba,2024-02-01,2024,2,Feb,133,1244,31.88,0.577,0,0.0,0.556,60.17,23.3,Low-volume / low-strain zone,3,1,High,32.556,76.1256
+Chamba,2024-03-01,2024,3,Mar,250,1298,67.72,0.601,5,20.0,0.436,47.21,32.38,Elevated-accident corridor,2,0,Not flagged,32.556,76.1256
+Chamba,2024-04-01,2024,4,Apr,327,2750,88.19,0.628,5,15.29,0.287,37.97,59.95,Elevated-accident corridor,2,0,Not flagged,32.556,76.1256
+Chamba,2024-05-01,2024,5,May,374,1835,99.27,0.611,2,5.35,0.23,33.45,45.2,Elevated-accident corridor,2,0,Not flagged,32.556,76.1256
+Chamba,2024-06-01,2024,6,Jun,547,3436,100.0,0.679,5,9.14,0.311,36.07,64.63,Elevated-accident corridor,2,0,Not flagged,32.556,76.1256
+Chamba,2024-07-01,2024,7,Jul,236,959,62.12,0.655,3,12.71,0.619,44.19,23.05,Elevated-accident corridor,2,0,Not flagged,32.556,76.1256
+Chamba,2024-08-01,2024,8,Aug,254,1356,66.68,0.679,3,11.81,0.547,40.36,32.44,Elevated-accident corridor,2,0,Not flagged,32.556,76.1256
+Chamba,2024-09-01,2024,9,Sep,280,819,70.55,0.661,4,14.29,0.571,42.17,19.36,Elevated-accident corridor,2,0,Not flagged,32.556,76.1256
+Chamba,2024-10-01,2024,10,Oct,277,835,70.81,0.602,1,3.61,0.408,43.6,20.05,Elevated-accident corridor,2,0,Not flagged,32.556,76.1256
+Chamba,2024-11-01,2024,11,Nov,268,1596,70.14,0.635,8,29.85,0.422,44.18,39.94,Elevated-accident corridor,2,0,Not flagged,32.556,76.1256
+Chamba,2024-12-01,2024,12,Dec,383,2309,96.44,0.704,9,23.5,0.525,34.88,53.53,Elevated-accident corridor,2,0,Not flagged,32.556,76.1256
+Hamirpur,2023-01-01,2023,1,Jan,218,908,48.39,0.323,1,4.59,0.119,88.02,18.68,Low-volume / low-strain zone,3,0,Not flagged,31.6856,76.521
+Hamirpur,2023-02-01,2023,2,Feb,189,648,34.64,0.353,0,0.0,0.143,92.26,8.35,Low-volume / low-strain zone,3,1,Medium,31.6856,76.521
+Hamirpur,2023-03-01,2023,3,Mar,335,1281,66.27,0.415,1,2.98,0.212,80.13,27.9,Low-volume / low-strain zone,3,0,Not flagged,31.6856,76.521
+Hamirpur,2023-04-01,2023,4,Apr,347,2134,69.3,0.447,1,2.88,0.225,78.92,43.22,Low-volume / low-strain zone,3,0,Not flagged,31.6856,76.521
+Hamirpur,2023-05-01,2023,5,May,488,2683,95.86,0.458,0,0.0,0.191,68.21,53.72,High-pressure tourism hotspot,1,0,Not flagged,31.6856,76.521
+Hamirpur,2023-06-01,2023,6,Jun,550,3182,97.56,0.452,4,7.27,0.122,67.73,61.21,High-pressure tourism hotspot,1,0,Not flagged,31.6856,76.521
+Hamirpur,2023-07-01,2023,7,Jul,264,1278,49.99,0.372,1,3.79,0.261,83.49,22.71,Low-volume / low-strain zone,3,0,Not flagged,31.6856,76.521
+Hamirpur,2023-08-01,2023,8,Aug,201,902,36.32,0.395,3,14.92,0.239,87.7,11.54,Low-volume / low-strain zone,3,0,Not flagged,31.6856,76.521
+Hamirpur,2023-09-01,2023,9,Sep,311,1842,57.08,0.364,0,0.0,0.177,83.5,33.74,Low-volume / low-strain zone,3,0,Not flagged,31.6856,76.521
+Hamirpur,2023-10-01,2023,10,Oct,230,1554,45.57,0.396,0,0.0,0.23,84.96,29.99,Low-volume / low-strain zone,3,0,Not flagged,31.6856,76.521
+Hamirpur,2023-11-01,2023,11,Nov,279,1200,56.46,0.397,1,3.58,0.186,83.09,21.72,Low-volume / low-strain zone,3,0,Not flagged,31.6856,76.521
+Hamirpur,2023-12-01,2023,12,Dec,349,1820,64.66,0.4,1,2.86,0.232,80.5,33.19,Low-volume / low-strain zone,3,0,Not flagged,31.6856,76.521
+Hamirpur,2024-01-01,2024,1,Jan,314,1880,62.43,0.428,0,0.0,0.255,77.29,38.83,Low-volume / low-strain zone,3,0,Not flagged,31.6856,76.521
+Hamirpur,2024-02-01,2024,2,Feb,197,674,36.49,0.377,0,0.0,0.249,89.8,8.79,Low-volume / low-strain zone,3,0,Not flagged,31.6856,76.521
+Hamirpur,2024-03-01,2024,3,Mar,397,1716,70.63,0.365,3,7.56,0.101,78.59,32.92,Low-volume / low-strain zone,3,0,Not flagged,31.6856,76.521
+Hamirpur,2024-04-01,2024,4,Apr,375,2757,68.91,0.382,0,0.0,0.069,77.86,49.81,Low-volume / low-strain zone,3,0,Not flagged,31.6856,76.521
+Hamirpur,2024-05-01,2024,5,May,420,1759,84.36,0.385,0,0.0,0.031,73.85,39.63,Low-volume / low-strain zone,3,0,Not flagged,31.6856,76.521
+Hamirpur,2024-06-01,2024,6,Jun,557,3900,98.54,0.47,3,5.39,0.115,68.48,72.86,High-pressure tourism hotspot,1,0,Not flagged,31.6856,76.521
+Hamirpur,2024-07-01,2024,7,Jul,233,861,43.06,0.41,1,4.29,0.227,86.51,12.24,Low-volume / low-strain zone,3,0,Not flagged,31.6856,76.521
+Hamirpur,2024-08-01,2024,8,Aug,224,1260,41.9,0.385,0,0.0,0.201,89.22,20.3,Low-volume / low-strain zone,3,0,Not flagged,31.6856,76.521
+Hamirpur,2024-09-01,2024,9,Sep,333,1109,60.39,0.388,1,3.0,0.0,82.87,19.87,Low-volume / low-strain zone,3,0,Not flagged,31.6856,76.521
+Hamirpur,2024-10-01,2024,10,Oct,363,1836,72.58,0.421,1,2.76,0.171,76.77,38.11,Low-volume / low-strain zone,3,0,Not flagged,31.6856,76.521
+Hamirpur,2024-11-01,2024,11,Nov,326,1322,61.9,0.367,2,6.14,0.071,82.13,24.97,Low-volume / low-strain zone,3,0,Not flagged,31.6856,76.521
+Hamirpur,2024-12-01,2024,12,Dec,372,1359,76.77,0.412,1,2.69,0.242,76.04,30.75,Low-volume / low-strain zone,3,0,Not flagged,31.6856,76.521
+Kangra,2023-01-01,2023,1,Jan,263,1711,49.42,0.417,1,3.8,0.24,84.83,29.04,Low-volume / low-strain zone,3,0,Not flagged,32.0977,76.2691
+Kangra,2023-02-01,2023,2,Feb,279,1065,46.42,0.361,0,0.0,0.19,87.83,17.64,Low-volume / low-strain zone,3,0,Not flagged,32.0977,76.2691
+Kangra,2023-03-01,2023,3,Mar,276,1492,45.33,0.395,1,3.62,0.167,85.62,26.04,Low-volume / low-strain zone,3,0,Not flagged,32.0977,76.2691
+Kangra,2023-04-01,2023,4,Apr,375,2309,58.21,0.382,0,0.0,0.083,83.79,39.38,Low-volume / low-strain zone,3,0,Not flagged,32.0977,76.2691
+Kangra,2023-05-01,2023,5,May,433,2049,71.66,0.431,3,6.93,0.192,78.01,37.03,Low-volume / low-strain zone,3,0,Not flagged,32.0977,76.2691
+Kangra,2023-06-01,2023,6,Jun,583,4591,98.51,0.46,2,3.43,0.115,69.84,78.55,High-pressure tourism hotspot,1,0,Not flagged,32.0977,76.2691
+Kangra,2023-07-01,2023,7,Jul,242,1012,41.9,0.47,1,4.13,0.421,85.46,14.55,Low-volume / low-strain zone,3,0,Not flagged,32.0977,76.2691
+Kangra,2023-08-01,2023,8,Aug,358,2184,58.05,0.406,0,0.0,0.249,83.45,36.98,Low-volume / low-strain zone,3,0,Not flagged,32.0977,76.2691
+Kangra,2023-09-01,2023,9,Sep,397,2186,66.13,0.444,0,0.0,0.242,80.38,38.31,Low-volume / low-strain zone,3,0,Not flagged,32.0977,76.2691
+Kangra,2023-10-01,2023,10,Oct,301,1350,51.52,0.387,1,3.32,0.13,85.24,23.57,Low-volume / low-strain zone,3,0,Not flagged,32.0977,76.2691
+Kangra,2023-11-01,2023,11,Nov,316,1508,53.44,0.354,1,3.16,0.187,83.27,24.83,Low-volume / low-strain zone,3,0,Not flagged,32.0977,76.2691
+Kangra,2023-12-01,2023,12,Dec,435,2722,74.4,0.426,1,2.3,0.278,75.87,48.68,Low-volume / low-strain zone,3,0,Not flagged,32.0977,76.2691
+Kangra,2024-01-01,2024,1,Jan,323,1814,55.49,0.37,2,6.19,0.115,84.29,31.83,Low-volume / low-strain zone,3,0,Not flagged,32.0977,76.2691
+Kangra,2024-02-01,2024,2,Feb,305,1738,43.41,0.369,2,6.56,0.21,86.72,25.63,Low-volume / low-strain zone,3,0,Not flagged,32.0977,76.2691
+Kangra,2024-03-01,2024,3,Mar,327,2038,59.12,0.394,0,0.0,0.187,81.99,38.06,Low-volume / low-strain zone,3,0,Not flagged,32.0977,76.2691
+Kangra,2024-04-01,2024,4,Apr,378,1599,70.95,0.426,0,0.0,0.228,78.72,32.57,Low-volume / low-strain zone,3,0,Not flagged,32.0977,76.2691
+Kangra,2024-05-01,2024,5,May,551,3952,94.98,0.442,2,3.63,0.147,69.1,70.86,High-pressure tourism hotspot,1,0,Not flagged,32.0977,76.2691
+Kangra,2024-06-01,2024,6,Jun,479,3080,87.39,0.467,5,10.44,0.232,69.18,59.79,High-pressure tourism hotspot,1,0,Not flagged,32.0977,76.2691
+Kangra,2024-07-01,2024,7,Jul,378,1753,61.09,0.405,0,0.0,0.265,81.9,31.57,Low-volume / low-strain zone,3,0,Not flagged,32.0977,76.2691
+Kangra,2024-08-01,2024,8,Aug,258,1106,44.21,0.426,0,0.0,0.291,85.09,19.04,Low-volume / low-strain zone,3,0,Not flagged,32.0977,76.2691
+Kangra,2024-09-01,2024,9,Sep,376,2049,60.9,0.436,0,0.0,0.234,81.03,33.82,Low-volume / low-strain zone,3,0,Not flagged,32.0977,76.2691
+Kangra,2024-10-01,2024,10,Oct,317,1351,54.54,0.339,2,6.31,0.091,82.0,23.0,Low-volume / low-strain zone,3,0,Not flagged,32.0977,76.2691
+Kangra,2024-11-01,2024,11,Nov,261,1970,50.55,0.386,1,3.83,0.153,85.55,36.96,Low-volume / low-strain zone,3,0,Not flagged,32.0977,76.2691
+Kangra,2024-12-01,2024,12,Dec,326,1768,63.06,0.481,3,9.2,0.227,78.1,35.42,Low-volume / low-strain zone,3,0,Not flagged,32.0977,76.2691
+Kinnaur,2023-01-01,2023,1,Jan,227,935,68.22,0.713,5,22.03,0.617,40.41,23.25,Elevated-accident corridor,2,0,Not flagged,31.5402,78.272
+Kinnaur,2023-02-01,2023,2,Feb,235,1291,64.73,0.693,1,4.26,0.609,42.77,28.34,Elevated-accident corridor,2,0,Not flagged,31.5402,78.272
+Kinnaur,2023-03-01,2023,3,Mar,252,1530,74.83,0.701,3,11.9,0.587,36.49,37.2,Elevated-accident corridor,2,0,Not flagged,31.5402,78.272
+Kinnaur,2023-04-01,2023,4,Apr,325,2966,94.75,0.692,6,18.46,0.388,32.85,64.04,Elevated-accident corridor,2,0,Not flagged,31.5402,78.272
+Kinnaur,2023-05-01,2023,5,May,441,2600,99.88,0.686,7,15.87,0.42,30.34,53.86,Elevated-accident corridor,2,0,Not flagged,31.5402,78.272
+Kinnaur,2023-06-01,2023,6,Jun,403,2471,99.72,0.746,9,22.33,0.444,32.25,56.74,Elevated-accident corridor,2,0,Not flagged,31.5402,78.272
+Kinnaur,2023-07-01,2023,7,Jul,180,1231,53.92,0.727,4,22.22,0.656,43.43,29.63,Elevated-accident corridor,2,0,Not flagged,31.5402,78.272
+Kinnaur,2023-08-01,2023,8,Aug,224,843,65.2,0.711,4,17.86,0.67,43.13,20.79,Elevated-accident corridor,2,0,Not flagged,31.5402,78.272
+Kinnaur,2023-09-01,2023,9,Sep,186,1237,58.46,0.713,2,10.75,0.624,40.72,29.25,Elevated-accident corridor,2,0,Not flagged,31.5402,78.272
+Kinnaur,2023-10-01,2023,10,Oct,229,1019,69.92,0.645,4,17.47,0.476,40.59,26.39,Elevated-accident corridor,2,0,Not flagged,31.5402,78.272
+Kinnaur,2023-11-01,2023,11,Nov,243,1170,71.48,0.685,2,8.23,0.535,39.6,27.29,Elevated-accident corridor,2,0,Not flagged,31.5402,78.272
+Kinnaur,2023-12-01,2023,12,Dec,300,1767,93.55,0.795,4,13.33,0.76,29.05,47.59,Elevated-accident corridor,2,0,Not flagged,31.5402,78.272
+Kinnaur,2024-01-01,2024,1,Jan,209,1342,67.06,0.711,2,9.57,0.632,39.08,32.89,Elevated-accident corridor,2,0,Not flagged,31.5402,78.272
+Kinnaur,2024-02-01,2024,2,Feb,213,1425,66.94,0.807,6,28.17,0.728,38.19,36.94,Elevated-accident corridor,2,0,Not flagged,31.5402,78.272
+Kinnaur,2024-03-01,2024,3,Mar,288,1877,85.03,0.685,5,17.36,0.573,36.17,47.04,Elevated-accident corridor,2,0,Not flagged,31.5402,78.272
+Kinnaur,2024-04-01,2024,4,Apr,355,1773,94.94,0.684,6,16.9,0.414,32.58,46.23,Elevated-accident corridor,2,0,Not flagged,31.5402,78.272
+Kinnaur,2024-05-01,2024,5,May,356,3158,98.85,0.651,3,8.43,0.34,31.32,66.46,Elevated-accident corridor,2,0,Not flagged,31.5402,78.272
+Kinnaur,2024-06-01,2024,6,Jun,537,3371,100.0,0.657,13,24.21,0.358,32.39,63.8,Elevated-accident corridor,2,1,High,31.5402,78.272
+Kinnaur,2024-07-01,2024,7,Jul,223,1381,67.64,0.715,5,22.42,0.646,39.22,36.04,Elevated-accident corridor,2,0,Not flagged,31.5402,78.272
+Kinnaur,2024-08-01,2024,8,Aug,196,1042,65.26,0.713,3,15.31,0.689,42.59,27.12,Elevated-accident corridor,2,0,Not flagged,31.5402,78.272
+Kinnaur,2024-09-01,2024,9,Sep,274,1496,82.8,0.733,3,10.95,0.628,34.51,40.54,Elevated-accident corridor,2,0,Not flagged,31.5402,78.272
+Kinnaur,2024-10-01,2024,10,Oct,206,1370,72.75,0.654,0,0.0,0.442,41.04,38.16,Elevated-accident corridor,2,0,Not flagged,31.5402,78.272
+Kinnaur,2024-11-01,2024,11,Nov,240,1819,75.47,0.653,4,16.67,0.471,38.57,45.88,Elevated-accident corridor,2,0,Not flagged,31.5402,78.272
+Kinnaur,2024-12-01,2024,12,Dec,350,1565,98.52,0.782,4,11.43,0.794,26.01,41.02,Elevated-accident corridor,2,0,Not flagged,31.5402,78.272
+Kullu,2023-01-01,2023,1,Jan,326,2239,60.51,0.564,1,3.07,0.356,51.74,39.69,Elevated-accident corridor,2,0,Not flagged,31.9578,77.1096
+Kullu,2023-02-01,2023,2,Feb,333,1489,56.75,0.612,2,6.01,0.453,51.47,24.71,Elevated-accident corridor,2,0,Not flagged,31.9578,77.1096
+Kullu,2023-03-01,2023,3,Mar,495,2900,86.39,0.593,4,8.08,0.36,42.52,54.35,Elevated-accident corridor,2,0,Not flagged,31.9578,77.1096
+Kullu,2023-04-01,2023,4,Apr,478,1882,82.06,0.554,6,12.55,0.299,43.6,36.06,Elevated-accident corridor,2,0,Not flagged,31.9578,77.1096
+Kullu,2023-05-01,2023,5,May,608,1710,92.02,0.557,5,8.22,0.181,41.5,35.66,Elevated-accident corridor,2,0,Not flagged,31.9578,77.1096
+Kullu,2023-06-01,2023,6,Jun,764,4220,99.76,0.606,9,11.78,0.253,37.97,67.81,High-pressure tourism hotspot,1,1,High,31.9578,77.1096
+Kullu,2023-07-01,2023,7,Jul,337,1834,51.69,0.539,1,2.97,0.356,52.54,29.93,Elevated-accident corridor,2,0,Not flagged,31.9578,77.1096
+Kullu,2023-08-01,2023,8,Aug,274,1271,53.39,0.53,0,0.0,0.299,55.89,21.49,Low-volume / low-strain zone,3,0,Not flagged,31.9578,77.1096
+Kullu,2023-09-01,2023,9,Sep,344,1433,60.73,0.632,1,2.91,0.488,49.1,23.01,Elevated-accident corridor,2,0,Not flagged,31.9578,77.1096
+Kullu,2023-10-01,2023,10,Oct,404,2006,72.67,0.511,0,0.0,0.106,48.67,38.68,Elevated-accident corridor,2,0,Not flagged,31.9578,77.1096
+Kullu,2023-11-01,2023,11,Nov,343,1453,65.49,0.545,3,8.75,0.303,49.85,29.94,Elevated-accident corridor,2,0,Not flagged,31.9578,77.1096
+Kullu,2023-12-01,2023,12,Dec,390,2394,77.43,0.623,3,7.69,0.449,43.18,47.28,Elevated-accident corridor,2,0,Not flagged,31.9578,77.1096
+Kullu,2024-01-01,2024,1,Jan,356,2187,62.66,0.616,3,8.43,0.548,48.26,39.53,Elevated-accident corridor,2,0,Not flagged,31.9578,77.1096
+Kullu,2024-02-01,2024,2,Feb,189,818,42.88,0.523,0,0.0,0.444,56.03,16.77,Low-volume / low-strain zone,3,1,High,31.9578,77.1096
+Kullu,2024-03-01,2024,3,Mar,376,2963,61.71,0.53,3,7.98,0.176,51.94,50.28,Elevated-accident corridor,2,0,Not flagged,31.9578,77.1096
+Kullu,2024-04-01,2024,4,Apr,345,2129,66.19,0.528,5,14.49,0.226,52.01,40.81,Elevated-accident corridor,2,0,Not flagged,31.9578,77.1096
+Kullu,2024-05-01,2024,5,May,513,3118,86.7,0.565,3,5.85,0.226,44.66,54.46,Elevated-accident corridor,2,0,Not flagged,31.9578,77.1096
+Kullu,2024-06-01,2024,6,Jun,1034,7455,100.0,0.626,12,11.6,0.289,38.0,96.17,High-pressure tourism hotspot,1,1,High,31.9578,77.1096
+Kullu,2024-07-01,2024,7,Jul,329,1663,56.51,0.566,3,9.12,0.48,49.87,27.43,Elevated-accident corridor,2,0,Not flagged,31.9578,77.1096
+Kullu,2024-08-01,2024,8,Aug,410,1336,66.35,0.561,1,2.44,0.398,49.73,23.46,Elevated-accident corridor,2,0,Not flagged,31.9578,77.1096
+Kullu,2024-09-01,2024,9,Sep,364,2404,61.44,0.558,4,10.99,0.365,50.33,40.01,Elevated-accident corridor,2,0,Not flagged,31.9578,77.1096
+Kullu,2024-10-01,2024,10,Oct,328,2145,57.18,0.526,6,18.29,0.287,52.02,36.91,Elevated-accident corridor,2,0,Not flagged,31.9578,77.1096
+Kullu,2024-11-01,2024,11,Nov,382,1814,64.83,0.546,5,13.09,0.335,49.47,32.23,Elevated-accident corridor,2,0,Not flagged,31.9578,77.1096
+Kullu,2024-12-01,2024,12,Dec,512,2519,82.76,0.622,6,11.72,0.453,43.55,44.9,Elevated-accident corridor,2,0,Not flagged,31.9578,77.1096
+Lahaul & Spiti,2023-01-01,2023,1,Jan,217,1200,86.2,0.83,3,13.82,0.76,31.45,36.2,Elevated-accident corridor,2,0,Not flagged,32.5719,77.0293
+Lahaul & Spiti,2023-02-01,2023,2,Feb,183,710,70.17,0.762,4,21.86,0.667,39.48,21.36,Elevated-accident corridor,2,0,Not flagged,32.5719,77.0293
+Lahaul & Spiti,2023-03-01,2023,3,Mar,202,1344,61.47,0.69,0,0.0,0.51,42.51,35.09,Elevated-accident corridor,2,0,Not flagged,32.5719,77.0293
+Lahaul & Spiti,2023-04-01,2023,4,Apr,308,1982,97.84,0.706,1,3.25,0.419,33.02,54.23,Elevated-accident corridor,2,0,Not flagged,32.5719,77.0293
+Lahaul & Spiti,2023-05-01,2023,5,May,387,2757,99.98,0.762,8,20.67,0.475,28.6,63.39,Elevated-accident corridor,2,0,Not flagged,32.5719,77.0293
+Lahaul & Spiti,2023-06-01,2023,6,Jun,549,3752,100.0,0.786,21,38.25,0.552,28.34,68.21,Elevated-accident corridor,2,1,High,32.5719,77.0293
+Lahaul & Spiti,2023-07-01,2023,7,Jul,225,1009,66.91,0.791,5,22.22,0.747,36.1,27.85,Elevated-accident corridor,2,0,Not flagged,32.5719,77.0293
+Lahaul & Spiti,2023-08-01,2023,8,Aug,193,1177,78.18,0.774,2,10.36,0.694,34.19,37.84,Elevated-accident corridor,2,0,Not flagged,32.5719,77.0293
+Lahaul & Spiti,2023-09-01,2023,9,Sep,257,1376,93.56,0.832,1,3.89,0.763,27.25,42.57,Elevated-accident corridor,2,1,Low,32.5719,77.0293
+Lahaul & Spiti,2023-10-01,2023,10,Oct,180,734,77.94,0.675,0,0.0,0.428,39.51,25.89,Elevated-accident corridor,2,0,Not flagged,32.5719,77.0293
+Lahaul & Spiti,2023-11-01,2023,11,Nov,315,1727,95.74,0.731,3,9.52,0.502,27.89,45.21,Elevated-accident corridor,2,0,Not flagged,32.5719,77.0293
+Lahaul & Spiti,2023-12-01,2023,12,Dec,282,1744,95.88,0.825,5,17.73,0.777,24.49,48.39,Elevated-accident corridor,2,1,Low,32.5719,77.0293
+Lahaul & Spiti,2024-01-01,2024,1,Jan,223,1066,76.37,0.799,2,8.97,0.785,31.82,32.9,Elevated-accident corridor,2,0,Not flagged,32.5719,77.0293
+Lahaul & Spiti,2024-02-01,2024,2,Feb,140,666,46.75,0.757,1,7.14,0.8,42.18,13.67,Elevated-accident corridor,2,1,High,32.5719,77.0293
+Lahaul & Spiti,2024-03-01,2024,3,Mar,178,1047,57.01,0.701,3,16.85,0.607,44.41,25.87,Elevated-accident corridor,2,0,Not flagged,32.5719,77.0293
+Lahaul & Spiti,2024-04-01,2024,4,Apr,272,1497,92.5,0.676,1,3.68,0.309,33.1,44.49,Elevated-accident corridor,2,0,Not flagged,32.5719,77.0293
+Lahaul & Spiti,2024-05-01,2024,5,May,398,2074,99.77,0.737,6,15.08,0.497,28.41,50.59,Elevated-accident corridor,2,0,Not flagged,32.5719,77.0293
+Lahaul & Spiti,2024-06-01,2024,6,Jun,446,3493,100.0,0.747,9,20.18,0.455,28.52,70.52,Elevated-accident corridor,2,1,High,32.5719,77.0293
+Lahaul & Spiti,2024-07-01,2024,7,Jul,241,1411,81.18,0.797,4,16.6,0.801,32.01,41.07,Elevated-accident corridor,2,0,Not flagged,32.5719,77.0293
+Lahaul & Spiti,2024-08-01,2024,8,Aug,154,1202,52.2,0.789,2,12.99,0.734,38.65,28.73,Elevated-accident corridor,2,0,Not flagged,32.5719,77.0293
+Lahaul & Spiti,2024-09-01,2024,9,Sep,257,1689,83.18,0.796,6,23.35,0.708,29.23,43.42,Elevated-accident corridor,2,0,Not flagged,32.5719,77.0293
+Lahaul & Spiti,2024-10-01,2024,10,Oct,220,1513,91.44,0.747,3,13.64,0.5,33.71,47.73,Elevated-accident corridor,2,0,Not flagged,32.5719,77.0293
+Lahaul & Spiti,2024-11-01,2024,11,Nov,235,839,83.61,0.72,5,21.28,0.566,33.65,27.34,Elevated-accident corridor,2,0,Not flagged,32.5719,77.0293
+Lahaul & Spiti,2024-12-01,2024,12,Dec,385,2354,99.99,0.827,4,10.39,0.782,26.28,55.86,Elevated-accident corridor,2,1,Low,32.5719,77.0293
+Mandi,2023-01-01,2023,1,Jan,232,1117,47.04,0.478,2,8.62,0.328,81.7,21.55,Low-volume / low-strain zone,3,0,Not flagged,31.7069,76.932
+Mandi,2023-02-01,2023,2,Feb,281,1176,42.25,0.493,3,10.68,0.427,82.4,15.88,Low-volume / low-strain zone,3,0,Not flagged,31.7069,76.932
+Mandi,2023-03-01,2023,3,Mar,391,2752,77.59,0.477,3,7.67,0.192,70.11,51.46,High-pressure tourism hotspot,1,0,Not flagged,31.7069,76.932
+Mandi,2023-04-01,2023,4,Apr,342,1980,56.98,0.439,0,0.0,0.149,77.21,34.24,Low-volume / low-strain zone,3,0,Not flagged,31.7069,76.932
+Mandi,2023-05-01,2023,5,May,439,1656,85.48,0.461,1,2.28,0.132,68.65,37.76,Low-volume / low-strain zone,3,0,Not flagged,31.7069,76.932
+Mandi,2023-06-01,2023,6,Jun,752,5970,99.88,0.506,3,3.99,0.134,65.16,88.1,High-pressure tourism hotspot,1,1,High,31.7069,76.932
+Mandi,2023-07-01,2023,7,Jul,259,1308,52.41,0.513,2,7.72,0.297,79.54,24.14,Low-volume / low-strain zone,3,0,Not flagged,31.7069,76.932
+Mandi,2023-08-01,2023,8,Aug,263,1373,48.05,0.5,1,3.8,0.319,80.59,25.46,Low-volume / low-strain zone,3,0,Not flagged,31.7069,76.932
+Mandi,2023-09-01,2023,9,Sep,386,2411,66.13,0.483,0,0.0,0.259,75.58,44.16,Low-volume / low-strain zone,3,0,Not flagged,31.7069,76.932
+Mandi,2023-10-01,2023,10,Oct,269,1554,53.83,0.423,0,0.0,0.193,80.39,30.39,Low-volume / low-strain zone,3,0,Not flagged,31.7069,76.932
+Mandi,2023-11-01,2023,11,Nov,282,1090,54.81,0.408,0,0.0,0.121,80.84,19.76,Low-volume / low-strain zone,3,0,Not flagged,31.7069,76.932
+Mandi,2023-12-01,2023,12,Dec,470,2468,92.03,0.504,4,8.51,0.251,65.06,49.21,High-pressure tourism hotspot,1,0,Not flagged,31.7069,76.932
+Mandi,2024-01-01,2024,1,Jan,276,1211,49.49,0.48,0,0.0,0.362,82.61,19.8,Low-volume / low-strain zone,3,0,Not flagged,31.7069,76.932
+Mandi,2024-02-01,2024,2,Feb,258,1360,46.69,0.472,2,7.75,0.306,80.75,22.5,Low-volume / low-strain zone,3,0,Not flagged,31.7069,76.932
+Mandi,2024-03-01,2024,3,Mar,235,1621,52.76,0.458,1,4.26,0.247,82.28,33.46,Low-volume / low-strain zone,3,0,Not flagged,31.7069,76.932
+Mandi,2024-04-01,2024,4,Apr,443,2052,82.36,0.488,1,2.26,0.201,68.0,41.83,Low-volume / low-strain zone,3,0,Not flagged,31.7069,76.932
+Mandi,2024-05-01,2024,5,May,617,4089,99.25,0.547,2,3.24,0.165,65.43,69.75,High-pressure tourism hotspot,1,0,Not flagged,31.7069,76.932
+Mandi,2024-06-01,2024,6,Jun,654,4609,99.67,0.519,0,0.0,0.237,63.78,76.31,High-pressure tourism hotspot,1,0,Not flagged,31.7069,76.932
+Mandi,2024-07-01,2024,7,Jul,286,1115,54.7,0.508,2,6.99,0.294,79.79,20.08,Low-volume / low-strain zone,3,0,Not flagged,31.7069,76.932
+Mandi,2024-08-01,2024,8,Aug,299,1473,52.76,0.51,0,0.0,0.351,79.98,23.66,Low-volume / low-strain zone,3,0,Not flagged,31.7069,76.932
+Mandi,2024-09-01,2024,9,Sep,335,1408,61.55,0.545,1,2.98,0.409,74.3,27.13,Low-volume / low-strain zone,3,0,Not flagged,31.7069,76.932
+Mandi,2024-10-01,2024,10,Oct,303,1753,56.41,0.406,2,6.6,0.218,77.7,30.93,Low-volume / low-strain zone,3,0,Not flagged,31.7069,76.932
+Mandi,2024-11-01,2024,11,Nov,211,1137,45.38,0.466,1,4.74,0.209,82.75,20.4,Low-volume / low-strain zone,3,0,Not flagged,31.7069,76.932
+Mandi,2024-12-01,2024,12,Dec,400,1581,79.74,0.505,1,2.5,0.225,70.05,34.07,Low-volume / low-strain zone,3,0,Not flagged,31.7069,76.932
+Shimla,2023-01-01,2023,1,Jan,393,1694,65.21,0.503,0,0.0,0.344,73.81,30.05,Low-volume / low-strain zone,3,0,Not flagged,31.1037,77.1748
+Shimla,2023-02-01,2023,2,Feb,259,924,45.0,0.497,1,3.86,0.363,81.28,13.06,Low-volume / low-strain zone,3,0,Not flagged,31.1037,77.1748
+Shimla,2023-03-01,2023,3,Mar,330,1608,50.56,0.48,2,6.06,0.3,80.74,23.83,Low-volume / low-strain zone,3,0,Not flagged,31.1037,77.1748
+Shimla,2023-04-01,2023,4,Apr,436,1970,70.41,0.462,5,11.47,0.161,75.95,33.92,Low-volume / low-strain zone,3,0,Not flagged,31.1037,77.1748
+Shimla,2023-05-01,2023,5,May,513,2569,81.36,0.455,3,5.85,0.072,71.28,47.94,High-pressure tourism hotspot,1,0,Not flagged,31.1037,77.1748
+Shimla,2023-06-01,2023,6,Jun,619,3929,95.84,0.539,1,1.62,0.233,63.37,67.35,High-pressure tourism hotspot,1,0,Not flagged,31.1037,77.1748
+Shimla,2023-07-01,2023,7,Jul,355,2181,55.06,0.511,1,2.82,0.332,78.51,34.57,Low-volume / low-strain zone,3,0,Not flagged,31.1037,77.1748
+Shimla,2023-08-01,2023,8,Aug,251,1676,40.06,0.496,1,3.98,0.398,85.51,27.99,Low-volume / low-strain zone,3,0,Not flagged,31.1037,77.1748
+Shimla,2023-09-01,2023,9,Sep,370,1795,57.47,0.525,2,5.4,0.354,77.19,29.25,Low-volume / low-strain zone,3,0,Not flagged,31.1037,77.1748
+Shimla,2023-10-01,2023,10,Oct,294,946,52.81,0.469,0,0.0,0.235,78.6,14.49,Low-volume / low-strain zone,3,0,Not flagged,31.1037,77.1748
+Shimla,2023-11-01,2023,11,Nov,336,1444,55.27,0.442,0,0.0,0.238,78.37,23.4,Low-volume / low-strain zone,3,0,Not flagged,31.1037,77.1748
+Shimla,2023-12-01,2023,12,Dec,432,1681,70.82,0.558,1,2.32,0.396,71.52,32.1,Low-volume / low-strain zone,3,0,Not flagged,31.1037,77.1748
+Shimla,2024-01-01,2024,1,Jan,358,1175,61.81,0.523,0,0.0,0.344,76.81,19.42,Low-volume / low-strain zone,3,0,Not flagged,31.1037,77.1748
+Shimla,2024-02-01,2024,2,Feb,260,860,39.33,0.505,1,3.85,0.431,84.92,9.01,Low-volume / low-strain zone,3,0,Not flagged,31.1037,77.1748
+Shimla,2024-03-01,2024,3,Mar,281,1449,48.66,0.515,2,7.12,0.313,81.35,26.03,Low-volume / low-strain zone,3,0,Not flagged,31.1037,77.1748
+Shimla,2024-04-01,2024,4,Apr,334,2117,53.28,0.505,2,5.99,0.272,79.87,34.2,Low-volume / low-strain zone,3,0,Not flagged,31.1037,77.1748
+Shimla,2024-05-01,2024,5,May,656,4013,94.42,0.501,4,6.1,0.145,67.1,68.4,High-pressure tourism hotspot,1,0,Not flagged,31.1037,77.1748
+Shimla,2024-06-01,2024,6,Jun,769,6617,99.59,0.557,6,7.8,0.198,64.33,93.72,High-pressure tourism hotspot,1,1,High,31.1037,77.1748
+Shimla,2024-07-01,2024,7,Jul,305,1290,49.57,0.484,2,6.56,0.315,80.58,18.19,Low-volume / low-strain zone,3,0,Not flagged,31.1037,77.1748
+Shimla,2024-08-01,2024,8,Aug,264,987,47.51,0.462,1,3.79,0.303,78.23,14.91,Low-volume / low-strain zone,3,0,Not flagged,31.1037,77.1748
+Shimla,2024-09-01,2024,9,Sep,332,2231,56.52,0.538,4,12.05,0.361,74.63,40.0,Low-volume / low-strain zone,3,0,Not flagged,31.1037,77.1748
+Shimla,2024-10-01,2024,10,Oct,404,2390,66.43,0.428,0,0.0,0.178,75.38,43.87,Low-volume / low-strain zone,3,0,Not flagged,31.1037,77.1748
+Shimla,2024-11-01,2024,11,Nov,342,1466,54.58,0.498,2,5.85,0.301,79.31,25.74,Low-volume / low-strain zone,3,0,Not flagged,31.1037,77.1748
+Shimla,2024-12-01,2024,12,Dec,399,2023,72.2,0.534,1,2.51,0.441,71.62,36.31,Low-volume / low-strain zone,3,0,Not flagged,31.1037,77.1748
+Sirmaur,2023-01-01,2023,1,Jan,201,1002,57.8,0.556,2,9.95,0.468,75.65,24.89,Low-volume / low-strain zone,3,0,Not flagged,30.567,77.2997
+Sirmaur,2023-02-01,2023,2,Feb,173,1033,35.53,0.542,1,5.78,0.405,84.08,20.87,Low-volume / low-strain zone,3,0,Not flagged,30.567,77.2997
+Sirmaur,2023-03-01,2023,3,Mar,309,1555,63.98,0.52,1,3.24,0.246,74.37,29.65,Low-volume / low-strain zone,3,0,Not flagged,30.567,77.2997
+Sirmaur,2023-04-01,2023,4,Apr,396,1842,82.97,0.491,1,2.52,0.232,67.38,42.14,Low-volume / low-strain zone,3,0,Not flagged,30.567,77.2997
+Sirmaur,2023-05-01,2023,5,May,432,2348,89.39,0.526,2,4.63,0.157,66.03,48.27,High-pressure tourism hotspot,1,0,Not flagged,30.567,77.2997
+Sirmaur,2023-06-01,2023,6,Jun,485,3080,96.97,0.516,6,12.37,0.136,64.19,61.3,High-pressure tourism hotspot,1,0,Not flagged,30.567,77.2997
+Sirmaur,2023-07-01,2023,7,Jul,235,1033,55.11,0.478,0,0.0,0.294,79.3,24.15,Low-volume / low-strain zone,3,0,Not flagged,30.567,77.2997
+Sirmaur,2023-08-01,2023,8,Aug,218,1254,54.28,0.517,1,4.59,0.275,79.59,25.55,Low-volume / low-strain zone,3,0,Not flagged,30.567,77.2997
+Sirmaur,2023-09-01,2023,9,Sep,352,1689,77.24,0.581,0,0.0,0.347,69.29,36.38,Low-volume / low-strain zone,3,0,Not flagged,30.567,77.2997
+Sirmaur,2023-10-01,2023,10,Oct,264,953,61.6,0.482,4,15.15,0.261,73.15,20.5,Low-volume / low-strain zone,3,0,Not flagged,30.567,77.2997
+Sirmaur,2023-11-01,2023,11,Nov,332,1373,65.1,0.449,3,9.04,0.196,72.1,26.76,Low-volume / low-strain zone,3,0,Not flagged,30.567,77.2997
+Sirmaur,2023-12-01,2023,12,Dec,356,1926,71.72,0.577,2,5.62,0.5,68.09,39.19,Low-volume / low-strain zone,3,0,Not flagged,30.567,77.2997
+Sirmaur,2024-01-01,2024,1,Jan,277,1313,57.58,0.568,3,10.83,0.39,76.94,24.27,Low-volume / low-strain zone,3,0,Not flagged,30.567,77.2997
+Sirmaur,2024-02-01,2024,2,Feb,293,1309,58.26,0.545,1,3.41,0.345,75.85,23.01,Low-volume / low-strain zone,3,0,Not flagged,30.567,77.2997
+Sirmaur,2024-03-01,2024,3,Mar,395,1653,81.01,0.445,2,5.06,0.139,68.76,35.6,Low-volume / low-strain zone,3,0,Not flagged,30.567,77.2997
+Sirmaur,2024-04-01,2024,4,Apr,372,1805,77.56,0.493,1,2.69,0.102,70.17,38.93,Low-volume / low-strain zone,3,0,Not flagged,30.567,77.2997
+Sirmaur,2024-05-01,2024,5,May,487,2556,98.4,0.509,7,14.37,0.16,64.57,54.29,High-pressure tourism hotspot,1,0,Not flagged,30.567,77.2997
+Sirmaur,2024-06-01,2024,6,Jun,693,3264,100.0,0.548,7,10.1,0.211,62.82,59.88,High-pressure tourism hotspot,1,0,Not flagged,30.567,77.2997
+Sirmaur,2024-07-01,2024,7,Jul,328,1063,74.32,0.513,0,0.0,0.274,71.2,26.55,Low-volume / low-strain zone,3,0,Not flagged,30.567,77.2997
+Sirmaur,2024-08-01,2024,8,Aug,255,1246,45.47,0.474,3,11.76,0.412,80.48,19.83,Low-volume / low-strain zone,3,0,Not flagged,30.567,77.2997
+Sirmaur,2024-09-01,2024,9,Sep,273,1746,61.55,0.518,3,10.99,0.19,74.78,36.74,Low-volume / low-strain zone,3,0,Not flagged,30.567,77.2997
+Sirmaur,2024-10-01,2024,10,Oct,397,1752,88.45,0.507,0,0.0,0.169,66.76,40.99,Low-volume / low-strain zone,3,0,Not flagged,30.567,77.2997
+Sirmaur,2024-11-01,2024,11,Nov,455,2606,85.36,0.509,4,8.79,0.235,65.76,50.59,High-pressure tourism hotspot,1,0,Not flagged,30.567,77.2997
+Sirmaur,2024-12-01,2024,12,Dec,425,1596,92.42,0.608,5,11.76,0.355,62.46,38.04,Elevated-accident corridor,2,0,Not flagged,30.567,77.2997
+Solan,2023-01-01,2023,1,Jan,257,1057,46.51,0.365,0,0.0,0.163,88.89,20.3,Low-volume / low-strain zone,3,0,Not flagged,30.904,77.0918
+Solan,2023-02-01,2023,2,Feb,227,744,32.18,0.3,0,0.0,0.137,89.43,6.28,Low-volume / low-strain zone,3,1,High,30.904,77.0918
+Solan,2023-03-01,2023,3,Mar,350,2002,54.78,0.337,1,2.86,0.111,83.79,32.85,Low-volume / low-strain zone,3,0,Not flagged,30.904,77.0918
+Solan,2023-04-01,2023,4,Apr,381,1947,55.47,0.364,1,2.62,0.092,86.43,32.51,Low-volume / low-strain zone,3,0,Not flagged,30.904,77.0918
+Solan,2023-05-01,2023,5,May,571,2091,79.8,0.43,1,1.75,0.072,77.35,37.59,Low-volume / low-strain zone,3,0,Not flagged,30.904,77.0918
+Solan,2023-06-01,2023,6,Jun,670,4322,98.25,0.474,2,2.98,0.134,69.12,70.42,High-pressure tourism hotspot,1,0,Not flagged,30.904,77.0918
+Solan,2023-07-01,2023,7,Jul,303,1380,54.9,0.387,0,0.0,0.135,85.46,26.2,Low-volume / low-strain zone,3,0,Not flagged,30.904,77.0918
+Solan,2023-08-01,2023,8,Aug,294,1400,48.28,0.391,0,0.0,0.201,86.87,23.47,Low-volume / low-strain zone,3,0,Not flagged,30.904,77.0918
+Solan,2023-09-01,2023,9,Sep,408,2382,63.48,0.347,0,0.0,0.113,81.73,39.14,Low-volume / low-strain zone,3,0,Not flagged,30.904,77.0918
+Solan,2023-10-01,2023,10,Oct,289,1318,52.35,0.334,1,3.46,0.097,85.74,23.01,Low-volume / low-strain zone,3,0,Not flagged,30.904,77.0918
+Solan,2023-11-01,2023,11,Nov,353,1515,58.9,0.382,1,2.83,0.108,82.29,29.54,Low-volume / low-strain zone,3,0,Not flagged,30.904,77.0918
+Solan,2023-12-01,2023,12,Dec,393,2788,66.77,0.401,1,2.54,0.252,80.73,47.17,Low-volume / low-strain zone,3,0,Not flagged,30.904,77.0918
+Solan,2024-01-01,2024,1,Jan,314,2082,48.91,0.385,1,3.18,0.207,85.31,33.43,Low-volume / low-strain zone,3,0,Not flagged,30.904,77.0918
+Solan,2024-02-01,2024,2,Feb,254,1078,39.16,0.4,2,7.87,0.268,91.25,15.31,Low-volume / low-strain zone,3,0,Not flagged,30.904,77.0918
+Solan,2024-03-01,2024,3,Mar,464,2228,64.53,0.359,0,0.0,0.041,82.92,34.27,Low-volume / low-strain zone,3,0,Not flagged,30.904,77.0918
+Solan,2024-04-01,2024,4,Apr,561,3926,82.47,0.403,0,0.0,0.148,75.11,65.54,High-pressure tourism hotspot,1,0,Not flagged,30.904,77.0918
+Solan,2024-05-01,2024,5,May,736,3104,96.12,0.366,0,0.0,0.023,70.51,54.59,High-pressure tourism hotspot,1,0,Not flagged,30.904,77.0918
+Solan,2024-06-01,2024,6,Jun,681,3822,96.83,0.424,2,2.94,0.035,70.68,64.88,High-pressure tourism hotspot,1,0,Not flagged,30.904,77.0918
+Solan,2024-07-01,2024,7,Jul,345,1687,49.85,0.358,2,5.8,0.067,87.36,27.57,Low-volume / low-strain zone,3,0,Not flagged,30.904,77.0918
+Solan,2024-08-01,2024,8,Aug,345,1342,51.87,0.387,0,0.0,0.272,87.46,21.7,Low-volume / low-strain zone,3,0,Not flagged,30.904,77.0918
+Solan,2024-09-01,2024,9,Sep,447,2662,68.07,0.409,1,2.24,0.213,82.37,45.32,Low-volume / low-strain zone,3,0,Not flagged,30.904,77.0918
+Solan,2024-10-01,2024,10,Oct,358,1926,62.78,0.365,0,0.0,0.089,83.76,32.7,Low-volume / low-strain zone,3,0,Not flagged,30.904,77.0918
+Solan,2024-11-01,2024,11,Nov,238,1025,43.57,0.301,0,0.0,0.038,90.33,17.79,Low-volume / low-strain zone,3,0,Not flagged,30.904,77.0918
+Solan,2024-12-01,2024,12,Dec,544,1954,82.31,0.408,0,0.0,0.226,74.73,38.55,Low-volume / low-strain zone,3,0,Not flagged,30.904,77.0918
+Una,2023-01-01,2023,1,Jan,300,1113,50.95,0.381,0,0.0,0.183,88.35,18.32,Low-volume / low-strain zone,3,0,Not flagged,31.4658,76.2694
+Una,2023-02-01,2023,2,Feb,222,872,37.52,0.297,0,0.0,0.122,94.75,14.74,Low-volume / low-strain zone,3,0,Not flagged,31.4658,76.2694
+Una,2023-03-01,2023,3,Mar,315,1874,50.48,0.303,0,0.0,0.13,87.23,32.43,Low-volume / low-strain zone,3,0,Not flagged,31.4658,76.2694
+Una,2023-04-01,2023,4,Apr,337,1752,62.11,0.329,1,2.97,0.077,86.08,35.24,Low-volume / low-strain zone,3,0,Not flagged,31.4658,76.2694
+Una,2023-05-01,2023,5,May,451,2692,82.7,0.444,1,2.22,0.2,77.38,51.71,High-pressure tourism hotspot,1,0,Not flagged,31.4658,76.2694
+Una,2023-06-01,2023,6,Jun,547,3236,93.29,0.453,4,7.31,0.165,72.66,58.8,High-pressure tourism hotspot,1,0,Not flagged,31.4658,76.2694
+Una,2023-07-01,2023,7,Jul,263,1071,46.04,0.371,0,0.0,0.224,89.08,16.48,Low-volume / low-strain zone,3,0,Not flagged,31.4658,76.2694
+Una,2023-08-01,2023,8,Aug,239,1208,42.9,0.294,1,4.18,0.067,90.43,19.46,Low-volume / low-strain zone,3,0,Not flagged,31.4658,76.2694
+Una,2023-09-01,2023,9,Sep,224,1396,47.88,0.327,0,0.0,0.143,89.27,26.86,Low-volume / low-strain zone,3,0,Not flagged,31.4658,76.2694
+Una,2023-10-01,2023,10,Oct,259,1594,49.44,0.304,1,3.86,0.031,88.13,28.7,Low-volume / low-strain zone,3,0,Not flagged,31.4658,76.2694
+Una,2023-11-01,2023,11,Nov,268,1446,44.67,0.305,0,0.0,0.015,91.21,25.19,Low-volume / low-strain zone,3,0,Not flagged,31.4658,76.2694
+Una,2023-12-01,2023,12,Dec,344,1492,65.22,0.41,1,2.91,0.192,79.78,31.88,Low-volume / low-strain zone,3,0,Not flagged,31.4658,76.2694
+Una,2024-01-01,2024,1,Jan,270,1453,49.76,0.326,0,0.0,0.178,87.61,26.76,Low-volume / low-strain zone,3,0,Not flagged,31.4658,76.2694
+Una,2024-02-01,2024,2,Feb,175,1040,29.97,0.387,0,0.0,0.234,92.49,16.14,Low-volume / low-strain zone,3,0,Not flagged,31.4658,76.2694
+Una,2024-03-01,2024,3,Mar,333,2412,56.35,0.307,0,0.0,0.114,85.92,40.86,Low-volume / low-strain zone,3,0,Not flagged,31.4658,76.2694
+Una,2024-04-01,2024,4,Apr,383,2727,65.15,0.362,1,2.61,0.115,81.82,46.98,Low-volume / low-strain zone,3,0,Not flagged,31.4658,76.2694
+Una,2024-05-01,2024,5,May,573,3445,94.87,0.415,1,1.74,0.147,70.4,62.48,High-pressure tourism hotspot,1,0,Not flagged,31.4658,76.2694
+Una,2024-06-01,2024,6,Jun,862,5281,99.98,0.469,1,1.16,0.186,69.07,78.82,High-pressure tourism hotspot,1,0,Not flagged,31.4658,76.2694
+Una,2024-07-01,2024,7,Jul,276,1910,50.58,0.353,0,0.0,0.239,87.17,32.73,Low-volume / low-strain zone,3,0,Not flagged,31.4658,76.2694
+Una,2024-08-01,2024,8,Aug,227,1143,36.95,0.336,0,0.0,0.15,89.91,15.09,Low-volume / low-strain zone,3,0,Not flagged,31.4658,76.2694
+Una,2024-09-01,2024,9,Sep,342,2453,63.19,0.365,1,2.92,0.126,81.72,43.29,Low-volume / low-strain zone,3,0,Not flagged,31.4658,76.2694
+Una,2024-10-01,2024,10,Oct,245,1532,46.45,0.352,0,0.0,0.057,90.88,28.77,Low-volume / low-strain zone,3,0,Not flagged,31.4658,76.2694
+Una,2024-11-01,2024,11,Nov,281,1302,48.41,0.326,1,3.56,0.132,89.33,21.86,Low-volume / low-strain zone,3,0,Not flagged,31.4658,76.2694
+Una,2024-12-01,2024,12,Dec,365,2544,69.52,0.372,0,0.0,0.121,81.98,48.79,Low-volume / low-strain zone,3,0,Not flagged,31.4658,76.2694

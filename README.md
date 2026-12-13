@@ -41,6 +41,7 @@
 - [Machine Learning Pipeline](#machine-learning-pipeline)
 - [Technologies Used](#technologies-used)
 - [Visualizations](#visualizations)
+- [Interactive Dashboard](#interactive-dashboard)
 - [Business Insights](#business-insights)
 - [Results](#results)
 - [Business Value by Stakeholder](#business-value-by-stakeholder)
@@ -328,6 +329,34 @@ map, Random-Forest accident-driver importance, SHAP summary, the
 congestion fixed-effects forest plot, anomaly-flag stability, and index
 weight-sensitivity rank ranges) are in
 [`images/`](images/) and rendered inline in the notebook.
+
+## Interactive Dashboard
+
+**[Open the dashboard on Tableau Public](https://public.tableau.com/app/profile/rishiraj.karn/viz/HimachalPradeshTourist-VehicleAnalysisSimulatedData/1_DistrictOverview)**
+
+> Built on the **simulated** dataset described in [Dataset](#dataset). Every page says so;
+> no figure on it is an official Himachal statistic.
+
+| Page | What it shows |
+|---|---|
+| 1. District Overview | Map of the 12 districts (bubble size = tourists, colour = accident rate per 1,000 trips) and tourists by district, coloured by each district's most frequent segment |
+| 2. Seasonality and Segments | District × month heatmap of tourist volume, and the average tourists, congestion and accident rate of each K-Means segment |
+| 3. Forecast and Anomalies | Daily tourists with the 60-day hold-out forecast and 95% interval, and the 15 anomaly district-months coloured by confidence |
+
+### Page 1: District Overview
+
+![Dashboard page 1: District Overview](dashboard/dashboard_district_overview.png)
+
+### Page 2: Seasonality and Segments
+
+![Dashboard page 2: Seasonality and Segments](dashboard/dashboard_seasonality_segments.png)
+
+### Page 3: Forecast and Anomalies
+
+![Dashboard page 3: Forecast and Anomalies](dashboard/dashboard_forecast_anomalies.png)
+
+The workbook (`dashboard/Himachal_Tourism_Dashboard.twbx`), its data and the script that builds
+the data are in [`dashboard/`](dashboard/).
 
 ## Business Insights
 
@@ -746,6 +775,8 @@ himachal-tourism-analytics/
 │   │   ├── pipeline_summary.json
 │   │   └── models/                 (gitignored — regenerate locally)
 │   └── data_dictionary.md
+│
+├── dashboard/                      # Tableau workbook, its data, screenshots, prep script
 │
 ├── notebooks/
 │   └── Himachal_Tourism_Analysis.ipynb

@@ -1,0 +1,6 @@
+model,cv_mae,cv_mape_pct,holdout_mae,holdout_mape_pct
+"ARIMA (AIC grid, previous model)",401.8,53.7,130.9,16.8
+Blend (SARIMAX + seasonal naive),165.9,17.4,100.4,13.2
+Fourier-SARIMAX (K=4),187.6,19.3,103.4,13.4
+Naive (last value),402.8,53.4,130.7,17.8
+Seasonal naive (364 d),163.6,17.5,119.6,15.8
