@@ -44,3 +44,6 @@ Thumbs.db
 # --- Environment / secrets ---
 .env
 .env.local
+
+# --- Tableau temporary files ---
+*.twbr
